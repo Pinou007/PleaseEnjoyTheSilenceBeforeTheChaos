@@ -1,0 +1,12 @@
+# Dependencies & Build Outputs
+node_modules/
+.source/app/desktop/dist/
+.source/app/desktop/node_modules/
+.source/app/mobile/node_modules/
+_site/
+
+# Local Backups & OS Artifacts
+.sauvegard/
+.DS_Store
+Thumbs.db
+*.log

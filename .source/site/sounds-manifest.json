@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "count": 23,
+  "poolHash": "682dc75182134409",
+  "sounds": [
+    {
+      "id": "aller-ftg",
+      "filename": "aller-ftg.mp3",
+      "title": "Aller Ftg",
+      "path": "song/aller-ftg.mp3",
+      "sizeBytes": 20830,
+      "durationMs": 1306,
+      "nameHash": "b368baad",
+      "sha256": "a0bf2b17913f"
+    },
+    {
+      "id": "anime-ahh",
+      "filename": "anime-ahh.mp3",
+      "title": "Anime Ahh",
+      "path": "song/anime-ahh.mp3",
+      "sizeBytes": 14138,
+      "durationMs": 888,
+      "nameHash": "746703f5",
+      "sha256": "059c7e7e8812"
+    },
+    {
+      "id": "anime-ahhhh",
+      "filename": "anime-ahhhh.mp3",
+      "title": "Anime Ahhhh",
+      "path": "song/anime-ahhhh.mp3",
+      "sizeBytes": 33792,
+      "durationMs": 1056,
+      "nameHash": "305b6bdd",
+      "sha256": "930eaf0d8c2c"
+    },
+    {
+      "id": "anime-wow-sound-effect",
+      "filename": "anime-wow-sound-effect.mp3",
+      "title": "Anime Wow Sound",
+      "path": "song/anime-wow-sound-effect.mp3",
+      "sizeBytes": 67637,
+      "durationMs": 4232,
+      "nameHash": "b9e5706f",
+      "sha256": "5118c619f0ab"
+    },
+    {
+      "id": "applepay",
+      "filename": "applepay.mp3",
+      "title": "Applepay",
+      "path": "song/applepay.mp3",
+      "sizeBytes": 23240,
+      "durationMs": 1463,
+      "nameHash": "bbe2ea5f",
+      "sha256": "44425ec60c96"
+    },
+    {
+      "id": "bark-fart_XRsy1HE",
+      "filename": "bark-fart_XRsy1HE.mp3",
+      "title": "Bark Fart",
+      "path": "song/bark-fart_XRsy1HE.mp3",
+      "sizeBytes": 51347,
+      "durationMs": 1280,
+      "nameHash": "fd53dfb4",
+      "sha256": "8c7a465a5c09"
+    },
+    {
+      "id": "cest-vrai_tNRnaW4",
+      "filename": "cest-vrai_tNRnaW4.mp3",
+      "title": "Cest Vrai",
+      "path": "song/cest-vrai_tNRnaW4.mp3",
+      "sizeBytes": 13974,
+      "durationMs": 810,
+      "nameHash": "2030f3fe",
+      "sha256": "b193cfb893ee"
+    },
+    {
+      "id": "chicken-on-tree-screaming",
+      "filename": "chicken-on-tree-screaming.mp3",
+      "title": "Chicken On Tree Screaming",
+      "path": "song/chicken-on-tree-screaming.mp3",
+      "sizeBytes": 91821,
+      "durationMs": 5736,
+      "nameHash": "d41bf2e3",
+      "sha256": "419e073ebfbd"
+    },
+    {
+      "id": "coq",
+      "filename": "coq.mp3",
+      "title": "Coq",
+      "path": "song/coq.mp3",
+      "sizeBytes": 96155,
+      "durationMs": 2351,
+      "nameHash": "686e5716",
+      "sha256": "1622124515e4"
+    },
+    {
+      "id": "dry-fart",
+      "filename": "dry-fart.mp3",
+      "title": "Dry Fart",
+      "path": "song/dry-fart.mp3",
+      "sizeBytes": 1690,
+      "durationMs": 392,
+      "nameHash": "381a10e6",
+      "sha256": "11c2bbd0505f"
+    },
+    {
+      "id": "fahhhhhhhhhhhhhh",
+      "filename": "fahhhhhhhhhhhhhh.mp3",
+      "title": "Fahhhhhhhhhhhhhh",
+      "path": "song/fahhhhhhhhhhhhhh.mp3",
+      "sizeBytes": 79456,
+      "durationMs": 1985,
+      "nameHash": "83e2678c",
+      "sha256": "f65311d5eea2"
+    },
+    {
+      "id": "fortnite-shield-potion-fortnite-battle-royale-gaming-sound-effect-hd-sound-effect_rnYyvja",
+      "filename": "fortnite-shield-potion-fortnite-battle-royale-gaming-sound-effect-hd-sound-effect_rnYyvja.mp3",
+      "title": "Fortnite Shield Potion Fortnite Battle Royale Gaming Sound Effect Hd Sound Effect",
+      "path": "song/fortnite-shield-potion-fortnite-battle-royale-gaming-sound-effect-hd-sound-effect_rnYyvja.mp3",
+      "sizeBytes": 152065,
+      "durationMs": 9509,
+      "nameHash": "15def64b",
+      "sha256": "3eb5d869fd73"
+    },
+    {
+      "id": "je-suis-foutu",
+      "filename": "je-suis-foutu.mp3",
+      "title": "Je Suis Foutu",
+      "path": "song/je-suis-foutu.mp3",
+      "sizeBytes": 21871,
+      "durationMs": 2717,
+      "nameHash": "0de29df3",
+      "sha256": "1bbe1a0914b2"
+    },
+    {
+      "id": "lego-die",
+      "filename": "lego-die.mp3",
+      "title": "Lego Die",
+      "path": "song/lego-die.mp3",
+      "sizeBytes": 27513,
+      "durationMs": 1724,
+      "nameHash": "720cc7cf",
+      "sha256": "52863c02902e"
+    },
+    {
+      "id": "metal-pipe-clang",
+      "filename": "metal-pipe-clang.mp3",
+      "title": "Metal Pipe Clang",
+      "path": "song/metal-pipe-clang.mp3",
+      "sizeBytes": 45694,
+      "durationMs": 2847,
+      "nameHash": "8ff02047",
+      "sha256": "69f185a65580"
+    },
+    {
+      "id": "michael-jackson-hee-hee",
+      "filename": "michael-jackson-hee-hee.mp3",
+      "title": "Michael Jackson Hee Hee",
+      "path": "song/michael-jackson-hee-hee.mp3",
+      "sizeBytes": 23661,
+      "durationMs": 1488,
+      "nameHash": "78b6c5e2",
+      "sha256": "21bdc60ba9b4"
+    },
+    {
+      "id": "movie_1",
+      "filename": "movie_1.mp3",
+      "title": "Movie 1",
+      "path": "song/movie_1.mp3",
+      "sizeBytes": 14061,
+      "durationMs": 888,
+      "nameHash": "431eab9b",
+      "sha256": "6a04c34422d1"
+    },
+    {
+      "id": "punch-gaming-sound-effect-hd_RzlG1GE",
+      "filename": "punch-gaming-sound-effect-hd_RzlG1GE.mp3",
+      "title": "Punch Gaming Sound Effect Hd",
+      "path": "song/punch-gaming-sound-effect-hd_RzlG1GE.mp3",
+      "sizeBytes": 25423,
+      "durationMs": 1593,
+      "nameHash": "534c567b",
+      "sha256": "ac37eec2d00a"
+    },
+    {
+      "id": "spas-12_l3MBYEj",
+      "filename": "spas-12_l3MBYEj.mp3",
+      "title": "Spas 12",
+      "path": "song/spas-12_l3MBYEj.mp3",
+      "sizeBytes": 56713,
+      "durationMs": 3552,
+      "nameHash": "7f81e8b7",
+      "sha256": "a51791b5c1cc"
+    },
+    {
+      "id": "tmp_7901-951678082",
+      "filename": "tmp_7901-951678082.mp3",
+      "title": "Tmp 7901 951678082",
+      "path": "song/tmp_7901-951678082.mp3",
+      "sizeBytes": 16425,
+      "durationMs": 1032,
+      "nameHash": "21dea015",
+      "sha256": "46fcd18a2352"
+    },
+    {
+      "id": "tuturu_1",
+      "filename": "tuturu_1.mp3",
+      "title": "Tuturu 1",
+      "path": "song/tuturu_1.mp3",
+      "sizeBytes": 19821,
+      "durationMs": 1248,
+      "nameHash": "80c0a898",
+      "sha256": "70537ce7197c"
+    },
+    {
+      "id": "undertakers-bell_2UwFCIe",
+      "filename": "undertakers-bell_2UwFCIe.mp3",
+      "title": "Undertakers Bell",
+      "path": "song/undertakers-bell_2UwFCIe.mp3",
+      "sizeBytes": 68055,
+      "durationMs": 4258,
+      "nameHash": "e3d6cad9",
+      "sha256": "1c45d5f18fa5"
+    },
+    {
+      "id": "y2mate_VKI8qDn",
+      "filename": "y2mate_VKI8qDn.mp3",
+      "title": "Y2mate",
+      "path": "song/y2mate_VKI8qDn.mp3",
+      "sizeBytes": 19572,
+      "durationMs": 1228,
+      "nameHash": "c40cf34b",
+      "sha256": "842f59528a10"
+    }
+  ]
+}

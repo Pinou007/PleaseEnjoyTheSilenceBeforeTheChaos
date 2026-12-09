@@ -1,0 +1,18 @@
+{
+  "appId": "fr.pinou007.silencebeforechaos",
+  "appName": "Silence Before Chaos",
+  "webDir": "../../site",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://please-enjoy-the-silence-before-the-chaos.pinou007.fr",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#090b0f",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#090b0f",
+    "contentInset": "automatic"
+  }
+}

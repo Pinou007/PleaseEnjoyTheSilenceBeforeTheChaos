@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta http-equiv="refresh" content="10;url=/" />
+    <meta name="theme-color" content="#090b0f" />
+    <title>404 — Please enjoy the silence before the chaos</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/icon.svg" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/main.css" />
+    <script type="module" src="/assets/js/404.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img class="brand-icon" src="/assets/icons/icon.svg" alt="" width="30" height="30" />
+          <span class="brand-text" data-i18n="brandName">Silence Before Chaos</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="lang-en" class="lang-btn" type="button" aria-pressed="true">EN</button>
+          <button id="lang-fr" class="lang-btn" type="button" aria-pressed="false">FR</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container error-main">
+      <section class="error-card" aria-labelledby="error-title">
+        <p class="error-code">404</p>
+        <h1 id="error-title" class="section-title" data-i18n="errorTitle">
+          Silence too deep — Page not found
+        </h1>
+        <p class="section-desc" data-i18n="errorDesc">
+          Even the chaos algorithm could not find this route. Returning to the live stream automatically.
+        </p>
+
+        <div class="countdown-bar" aria-hidden="true">
+          <div id="countdown-fill" class="countdown-fill"></div>
+        </div>
+
+        <p id="countdown-text" class="telemetry-value" role="status" aria-live="polite">
+          Redirecting to home in 10s...
+        </p>
+
+        <p>
+          <a class="btn" href="/" data-i18n="errorHomeBtn">Return to Silence Now</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
