@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 48" fill="none" role="img" aria-label="Broken wave logo">
+  <!-- Left calm wave segment before the fracture -->
+  <path
+    d="M4 24 H34 L40 16 L46 31"
+    stroke="#71717a"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Shattered center chaos spike (broken gap in the middle) -->
+  <path
+    d="M52 10 L58 38 M63 6 L69 42"
+    stroke="#ef4444"
+    stroke-width="3.4"
+    stroke-linecap="round"
+  />
+  <!-- Right calm wave segment resuming after the break -->
+  <path
+    d="M75 18 L81 30 L87 24 H116"
+    stroke="#71717a"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

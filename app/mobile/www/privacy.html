@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="theme-color" content="#09090b" />
+    <title>Privacy &amp; Legal — Please enjoy the silence before the chaos</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <script type="module" src="assets/js/ui-shell.js"></script>
+  </head>
+  <body data-page="privacy">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img class="brand-wave" src="assets/icons/icon.svg" alt="" width="44" height="18" />
+          <span data-i18n="brandName">Please enjoy the silence before the chaos</span>
+        </a>
+
+        <button
+          id="burger-btn"
+          class="burger-btn"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="header-nav"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <nav id="header-nav" class="header-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/" data-i18n="navHome">Home</a>
+          <a class="nav-link" href="download.html" data-i18n="navDownload">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page-main">
+      <div class="page-header">
+        <h1 class="page-title" data-i18n="privacyTitle">Privacy Policy &amp; Legal Notice</h1>
+        <p class="page-subtitle" data-i18n="privacySubtitle">
+          GDPR (EU 2016/679) compliance, data minimization, and legal disclosures.
+        </p>
+      </div>
+
+      <article class="prose-card">
+        <h2 data-i18n="privacyH1">1. Publisher &amp; Data Controller</h2>
+        <p data-i18n="privacyP1">
+          This web application ("Please enjoy the silence before the chaos") is a non-commercial independent creative software project published by Pinou007.
+        </p>
+
+        <h2 data-i18n="privacyH2">2. Strictly Zero Personal Data Collection</h2>
+        <p data-i18n="privacyP2">
+          In strict accordance with the principle of Privacy by Design (Article 25 of the GDPR), this service collects, processes, stores, and transmits zero personal data. No IP addresses, user accounts, emails, behavioral analytics, cookies, or tracking pixels are used.
+        </p>
+
+        <h2 data-i18n="privacyH3">3. Local Browser Preferences (Article 6)</h2>
+        <p data-i18n="privacyP3">
+          To preserve your display comfort, only your optional interface language (EN, FR, ES, DE) and theme choice (System, Light, Dark) are stored locally in your browser via localStorage. This technical state never leaves your device and can be cleared anytime in browser settings.
+        </p>
+
+        <h2 data-i18n="privacyH4">4. Hosting &amp; Third-Party Infrastructure</h2>
+        <p data-i18n="privacyP4">
+          Static files are served via GitHub Pages and routed through Cloudflare DNS/CDN infrastructure, which may process standard transient network routing metadata solely for transport security and DDoS protection under their respective privacy policies.
+        </p>
+
+        <h2 data-i18n="privacyH5">5. Your Rights Under GDPR (Articles 15–22)</h2>
+        <p data-i18n="privacyP5">
+          Because no personal data is collected or stored by this application, no user profiles exist to export or erase. Should you have any privacy inquiry or wish to lodge a complaint, you may contact the publisher via the project repository on GitHub or consult your national supervisory authority (such as the CNIL in France).
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <span data-i18n="footerNote">Please enjoy the silence before the chaos.</span>
+          <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
+        </div>
+
+        <div class="footer-controls">
+          <select id="theme-select" class="footer-select" aria-label="Theme">
+            <option value="system" data-i18n="themeSystem">Theme: System</option>
+            <option value="light" data-i18n="themeLight">Theme: Light</option>
+            <option value="dark" data-i18n="themeDark">Theme: Dark</option>
+          </select>
+
+          <select id="lang-select" class="footer-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="es">ES</option>
+            <option value="de">DE</option>
+          </select>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

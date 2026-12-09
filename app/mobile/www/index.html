@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="theme-color" content="#09090b" />
+    <meta
+      name="description"
+      content="Step into a calm, quiet room where peace feels permanent until sudden noise shatters the stillness at unpredictable moments."
+    />
+    <title>Please enjoy the silence before the chaos</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <script type="module" src="assets/js/landing.js"></script>
+  </head>
+  <body data-page="home">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img class="brand-wave" src="assets/icons/icon.svg" alt="" width="44" height="18" />
+          <span data-i18n="brandName">Please enjoy the silence before the chaos</span>
+        </a>
+
+        <button
+          id="burger-btn"
+          class="burger-btn"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="header-nav"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <nav id="header-nav" class="header-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/" aria-current="page" data-i18n="navHome">Home</a>
+          <a class="nav-link" href="download.html" data-i18n="navDownload">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container concept-main">
+      <div class="concept-layout">
+        <section aria-labelledby="hero-title">
+          <h1 id="hero-title" class="concept-title" data-i18n="heroTitle">
+            Please enjoy the silence before the chaos.
+          </h1>
+          <p class="concept-desc" data-i18n="heroDesc">
+            Step into a calm, quiet room where peace feels permanent—until sudden, unfiltered noise shatters the stillness at unpredictable moments. Enter at your own risk; once inside, the volume stays open.
+          </p>
+
+          <div class="actions-row">
+            <button id="connect-btn" class="btn btn-primary btn-connect" type="button" data-i18n="btnConnect">
+              Connect
+            </button>
+            <a class="btn btn-secondary" href="download.html" data-i18n="btnDownload">
+              Download App
+            </a>
+          </div>
+        </section>
+
+        <aside class="app-preview-card" aria-label="Application preview">
+          <div class="preview-topbar">
+            <span class="preview-dots" aria-hidden="true">
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+              <span class="preview-dot"></span>
+            </span>
+            <span data-i18n="previewLabel">LIVE VIEW</span>
+          </div>
+          <div class="preview-body">
+            <time id="preview-clock" class="preview-clock">00:00:00</time>
+            <svg class="preview-wave-svg" viewBox="0 0 280 54" fill="none" aria-hidden="true">
+              <path
+                d="M4 27 H92 L104 18 L114 36 L124 8 L134 46 L144 16 L154 32 L164 27 H276"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="preview-file" data-i18n="previewWaiting">Loaded: waiting for sound...</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <span data-i18n="footerNote">Please enjoy the silence before the chaos.</span>
+          <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
+        </div>
+
+        <div class="footer-controls">
+          <select id="theme-select" class="footer-select" aria-label="Theme">
+            <option value="system" data-i18n="themeSystem">Theme: System</option>
+            <option value="light" data-i18n="themeLight">Theme: Light</option>
+            <option value="dark" data-i18n="themeDark">Theme: Dark</option>
+          </select>
+
+          <select id="lang-select" class="footer-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="es">ES</option>
+            <option value="de">DE</option>
+          </select>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

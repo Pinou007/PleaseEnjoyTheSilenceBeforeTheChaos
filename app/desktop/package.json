@@ -1,0 +1,59 @@
+{
+  "name": "silence-before-chaos-desktop",
+  "version": "1.0.0",
+  "description": "Background system-tray desktop companion for Please enjoy the silence before the chaos.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:local": "electron . --local",
+    "build:win": "electron-builder --win nsis",
+    "build:linux": "electron-builder --linux tar.gz AppImage"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "fr.pinou007.silencebeforechaos",
+    "productName": "Silence Before Chaos",
+    "artifactName": "Silence-Before-Chaos-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      {
+        "from": "../../",
+        "to": "web",
+        "filter": [
+          "index.html",
+          "live.html",
+          "download.html",
+          "privacy.html",
+          "404.html",
+          "sounds.json",
+          "sounds-urls.txt",
+          "assets/**/*",
+          "song/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "../../assets/icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": ["AppImage", "tar.gz"],
+      "artifactName": "Silence-Before-Chaos-${version}-linux.${ext}",
+      "icon": "../../assets/icons/icon-512.png",
+      "category": "Audio"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta http-equiv="refresh" content="10;url=/" />
+    <meta name="theme-color" content="#09090b" />
+    <title>404 — Please enjoy the silence before the chaos</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/icon.svg" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/main.css" />
+    <script type="module" src="/assets/js/ui-shell.js"></script>
+  </head>
+  <body data-page="404">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img class="brand-wave" src="/assets/icons/icon.svg" alt="" width="44" height="18" />
+          <span data-i18n="brandName">Please enjoy the silence before the chaos</span>
+        </a>
+
+        <button
+          id="burger-btn"
+          class="burger-btn"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="header-nav"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <nav id="header-nav" class="header-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/" data-i18n="navHome">Home</a>
+          <a class="nav-link" href="/download.html" data-i18n="navDownload">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container error-center">
+      <section class="error-box" aria-labelledby="error-title">
+        <p class="error-code">404</p>
+        <h1 id="error-title" class="page-title" data-i18n="errorTitle">Page not found</h1>
+        <p class="page-subtitle" data-i18n="errorDesc">
+          The silence you are looking for does not exist here.
+        </p>
+        <p class="mt-lg">
+          <a class="btn btn-primary" href="/" data-i18n="errorBtn">Back to Home</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <span data-i18n="footerNote">Please enjoy the silence before the chaos.</span>
+          <a class="footer-link" href="/privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
+        </div>
+
+        <div class="footer-controls">
+          <select id="theme-select" class="footer-select" aria-label="Theme">
+            <option value="system" data-i18n="themeSystem">Theme: System</option>
+            <option value="light" data-i18n="themeLight">Theme: Light</option>
+            <option value="dark" data-i18n="themeDark">Theme: Dark</option>
+          </select>
+
+          <select id="lang-select" class="footer-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="es">ES</option>
+            <option value="de">DE</option>
+          </select>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

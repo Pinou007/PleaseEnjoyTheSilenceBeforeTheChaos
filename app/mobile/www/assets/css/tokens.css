@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Flat Design Tokens — System / Light / Dark Themes (Zero Gradients)
+   ========================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display",
+    "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo,
+    Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --text-xs: 0.8rem;
+  --text-sm: 0.92rem;
+  --text-base: 1.02rem;
+  --text-lg: 1.18rem;
+  --text-xl: 1.65rem;
+  --text-hero: clamp(2.1rem, 4.8vw, 3.4rem);
+  --text-clock: clamp(3rem, 9vw, 6.25rem);
+
+  --transition-fast: 150ms ease;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --border-color: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --btn-primary-bg: #09090b;
+  --btn-primary-fg: #fafafa;
+  --btn-primary-hover: #27272a;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-fg: #09090b;
+  --btn-secondary-hover: #f4f4f5;
+  --curve-idle: #52525b;
+  --curve-chaos: #dc2626;
+  --live-bg: #fafafa;
+  --live-bg-chaos: #fef2f2;
+}
+
+html[data-theme="dark"],
+html:not([data-theme]) {
+  color-scheme: dark;
+  --bg-page: #09090b;
+  --bg-surface: #111114;
+  --bg-subtle: #18181b;
+  --border-color: #27272a;
+  --border-strong: #3f3f46;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --btn-primary-bg: #fafafa;
+  --btn-primary-fg: #09090b;
+  --btn-primary-hover: #e4e4e7;
+  --btn-secondary-bg: #111114;
+  --btn-secondary-fg: #fafafa;
+  --btn-secondary-hover: #18181b;
+  --curve-idle: #71717a;
+  --curve-chaos: #ef4444;
+  --live-bg: #09090b;
+  --live-bg-chaos: #1a0909;
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="theme-color" content="#09090b" />
+    <title>Live — Please enjoy the silence before the chaos</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <script type="module" src="assets/js/live.js"></script>
+  </head>
+  <body class="live-body" data-page="live">
+    <div class="live-topbar">
+      <a class="back-btn" href="/">
+        <span aria-hidden="true">&larr;</span>
+        <span data-i18n="btnBack">Back</span>
+      </a>
+    </div>
+
+    <main class="live-center">
+      <time id="live-time" class="live-time" aria-live="off">00:00:00</time>
+      <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
+      <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
+        Loaded: waiting for next chaos sound...
+      </p>
+      <p id="live-unlock-hint" class="live-unlock-hint is-hidden" data-i18n="liveTapHint">
+        Tap anywhere if your browser muted initial playback
+      </p>
+    </main>
+  </body>
+</html>

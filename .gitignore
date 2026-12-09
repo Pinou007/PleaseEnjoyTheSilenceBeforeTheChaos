@@ -1,12 +1,20 @@
-# Dependencies & Build Outputs
-node_modules/
-.source/app/desktop/dist/
-.source/app/desktop/node_modules/
-.source/app/mobile/node_modules/
-_site/
-
-# Local Backups & OS Artifacts
+# Local operational & backup directories (not published to GitHub)
+.agent/
 .sauvegard/
+
+# Dependencies & build outputs
+_site/
+node_modules/
+app/desktop/node_modules/
+app/desktop/dist/
+app/mobile/node_modules/
+app/mobile/android/.gradle/
+app/mobile/android/app/build/
+app/mobile/android/build/
+app/mobile/android/local.properties
+app/mobile/out/
+
+# OS & temporary artifacts
 .DS_Store
 Thumbs.db
 *.log

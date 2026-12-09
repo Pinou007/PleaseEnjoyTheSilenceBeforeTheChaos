@@ -1,0 +1,10 @@
+{
+  "appId": "fr.pinou007.silencebeforechaos",
+  "appName": "Silence Before Chaos",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#09090b",
+    "allowMixedContent": false
+  }
+}

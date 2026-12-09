@@ -1,0 +1,5 @@
+# External Sound URLs (optional)
+# Add one direct audio URL per line (.mp3, .wav, .ogg, .m4a, .aac).
+# Optional custom title format: Sound Title | https://example.com/sound.mp3
+# Lines starting with # are ignored.
+# Local files dropped into song/ are also loaded automatically.
