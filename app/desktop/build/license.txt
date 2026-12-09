@@ -1,0 +1,9 @@
+Please enjoy the silence before the chaos — Desktop Application
+Version 1.1.0
+Developed by Pinou007 (https://pinou007.fr/)
+
+This software is provided as-is for personal and entertainment use.
+- Launches synchronized deterministic UTC audio clips.
+- Runs cleanly in the background via the Windows System Tray.
+- Zero telemetry, zero tracking, and zero personal data collection.
+- Uninstall anytime from Windows Apps & Features or the Start Menu uninstaller.

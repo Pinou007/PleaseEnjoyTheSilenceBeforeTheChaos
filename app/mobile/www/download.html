@@ -12,14 +12,17 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/main.css" />
-    <script type="module" src="assets/js/ui-shell.js"></script>
+    <script type="module" src="assets/js/download.js"></script>
   </head>
   <body data-page="download">
+    <div class="ad-slot ad-slot-top" data-ad-slot="top" aria-label="Advertisement"></div>
+
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">
           <img class="brand-wave" src="assets/icons/icon.svg" alt="" width="44" height="18" />
-          <span data-i18n="brandName">Please enjoy the silence before the chaos</span>
+          <span class="brand-full" data-i18n="brandName">Please enjoy the silence before the chaos</span>
+          <span class="brand-short" aria-hidden="true">PETSBTC</span>
         </a>
 
         <button
@@ -42,94 +45,136 @@
       </div>
     </header>
 
-    <main class="container page-main">
-      <div class="page-header">
-        <h1 class="page-title" data-i18n="downloadTitle">Download the Application</h1>
-        <p class="page-subtitle" data-i18n="downloadSubtitle">
-          Install the standalone application to keep the silence—and sudden chaos—running quietly in the background.
-        </p>
-      </div>
+    <div class="page-shell">
+      <aside class="ad-slot ad-slot-rail" data-ad-slot="left" aria-label="Advertisement"></aside>
 
-      <div class="cards-grid">
-        <article class="flat-card">
-          <div>
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M3 4.5 11.2 3.3v8H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/>
-            </svg>
-            <h2 class="card-title" data-i18n="winTitle">Windows</h2>
-            <p class="card-desc" data-i18n="winDesc">
-              Native installer with automatic background tray persistence.
-            </p>
-          </div>
-          <a
-            class="btn btn-primary"
-            href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-Setup-1.0.0.exe"
-            data-i18n="winBtn"
-          >
-            Download .exe
-          </a>
-        </article>
+      <main class="container page-main">
+        <div class="page-header">
+          <h1 class="page-title" data-i18n="downloadTitle">Download the Application</h1>
+          <p class="page-subtitle" data-i18n="downloadSubtitle">
+            Install the standalone application to keep the silence—and sudden chaos—running quietly in the background.
+          </p>
+        </div>
 
-        <article class="flat-card">
-          <div>
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M17.6 9.5 19.3 6.5a.5.5 0 0 0-.86-.5l-1.75 3.03a10.4 10.4 0 0 0-9.38 0L5.56 6a.5.5 0 1 0-.86.5l1.7 3A9.1 9.1 0 0 0 2 17h20a9.1 9.1 0 0 0-4.4-7.5ZM8.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
-            </svg>
-            <h2 class="card-title" data-i18n="androidTitle">Android</h2>
-            <p class="card-desc" data-i18n="androidDesc">
-              Mobile app built to stay awake and play sound in the background.
-            </p>
-          </div>
-          <a
-            class="btn btn-primary"
-            href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-1.0.0.apk"
-            data-i18n="androidBtn"
-          >
-            Download .apk
-          </a>
-        </article>
+        <div id="download-grid" class="cards-grid">
+          <article class="flat-card" data-os="windows">
+            <div>
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 4.5 11.2 3.3v8H3V4.5Zm9.4-1.4L21 2v9.3h-8.6V3.1ZM3 12.6h8.2v8.1L3 19.5v-6.9Zm9.4 0H21V22l-8.6-1.2v-8.2Z"/>
+              </svg>
+              <h2 class="card-title" data-i18n="winTitle">Windows</h2>
+              <p class="card-desc" data-i18n="winDesc">
+                Native Windows application with system tray persistence and optional auto-start at login.
+              </p>
+            </div>
+            <div class="card-actions">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-Setup-1.1.0.exe"
+                data-i18n="winBtn"
+              >
+                Download Installer (.exe)
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-Background-1.1.0.exe"
+                data-i18n="winBgBtn"
+              >
+                Background Startup Edition (.exe)
+              </a>
+            </div>
+          </article>
 
-        <article class="flat-card">
-          <div>
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3c-2.5 0-4 2-4 5 0 2-1.5 4.2-2.5 6.5C4.7 16.5 6 19 8.5 19.5c1 .2 2 .5 3.5.5s2.5-.3 3.5-.5c2.5-.5 3.8-3 3-5-1-2.3-2.5-4.5-2.5-6.5 0-3-1.5-5-4-5Z"/>
-              <path d="M10 9.5h.01M14 9.5h.01M10.5 12l1.5 1 1.5-1"/>
-            </svg>
-            <h2 class="card-title" data-i18n="linuxTitle">Linux</h2>
-            <p class="card-desc" data-i18n="linuxDesc">
-              Standalone desktop archive for Linux distributions.
-            </p>
-          </div>
-          <a
-            class="btn btn-secondary"
-            href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-1.0.0-linux.tar.gz"
-            data-i18n="linuxBtn"
-          >
-            Download
-          </a>
-        </article>
-      </div>
-    </main>
+          <article class="flat-card" data-os="android">
+            <div>
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.6 9.5 19.3 6.5a.5.5 0 0 0-.86-.5l-1.75 3.03a10.4 10.4 0 0 0-9.38 0L5.56 6a.5.5 0 1 0-.86.5l1.7 3A9.1 9.1 0 0 0 2 17h20a9.1 9.1 0 0 0-4.4-7.5ZM8.5 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+              </svg>
+              <h2 class="card-title" data-i18n="androidTitle">Android</h2>
+              <p class="card-desc" data-i18n="androidDesc">
+                Mobile app built to stay awake and play sound in the background.
+              </p>
+            </div>
+            <div class="card-actions">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-1.1.0.apk"
+                data-i18n="androidBtn"
+              >
+                Download (.apk)
+              </a>
+            </div>
+          </article>
+
+          <article class="flat-card" data-os="linux">
+            <div>
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3c-2.5 0-4 2-4 5 0 2-1.5 4.2-2.5 6.5C4.7 16.5 6 19 8.5 19.5c1 .2 2 .5 3.5.5s2.5-.3 3.5-.5c2.5-.5 3.8-3 3-5-1-2.3-2.5-4.5-2.5-6.5 0-3-1.5-5-4-5Z"/>
+                <path d="M10 9.5h.01M14 9.5h.01M10.5 12l1.5 1 1.5-1"/>
+              </svg>
+              <h2 class="card-title" data-i18n="linuxTitle">Linux</h2>
+              <p class="card-desc" data-i18n="linuxDesc">
+                Standalone desktop archive for Linux distributions.
+              </p>
+            </div>
+            <div class="card-actions">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest/download/Silence-Before-Chaos-1.1.0-linux.tar.gz"
+                data-i18n="linuxBtn"
+              >
+                Download
+              </a>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <aside class="ad-slot ad-slot-rail" data-ad-slot="right" aria-label="Advertisement"></aside>
+    </div>
+
+    <div class="ad-slot ad-slot-bottom" data-ad-slot="bottom" aria-label="Advertisement"></div>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-left">
-          <span data-i18n="footerNote">Please enjoy the silence before the chaos.</span>
-          <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
+      <div class="container footer-grid">
+        <div class="footer-info">
+          <span class="footer-brand" data-i18n="footerNote">
+            Please enjoy the silence before the chaos — Created by Pinou007.
+          </span>
+          <div class="footer-links">
+            <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
+            <a class="footer-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="footer-link" href="https://x.com/Pinou007hd" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+            <a class="footer-link" href="https://pinou007.fr/" target="_blank" rel="noopener noreferrer">pinou007.fr</a>
+            <a class="footer-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+          </div>
         </div>
 
         <div class="footer-controls">
-          <select id="theme-select" class="footer-select" aria-label="Theme">
-            <option value="system" data-i18n="themeSystem">Theme: System</option>
-            <option value="light" data-i18n="themeLight">Theme: Light</option>
-            <option value="dark" data-i18n="themeDark">Theme: Dark</option>
-          </select>
+          <button id="theme-cycle-btn" class="footer-btn" type="button" aria-label="Switch theme">
+            <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <path d="M8 21h8M12 17v4"></path>
+            </svg>
+            <svg class="is-hidden" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="is-hidden" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span data-theme-label data-i18n="themeSystem">Theme: System</span>
+          </button>
 
           <select id="lang-select" class="footer-select" aria-label="Language">
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-            <option value="es">ES</option>
-            <option value="de">DE</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="nl">Nederlands</option>
+            <option value="pl">Polski</option>
           </select>
         </div>
       </div>

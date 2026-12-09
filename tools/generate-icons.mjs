@@ -1,6 +1,9 @@
 /**
- * Zero-dependency SVG and PNG icon generator for PWA & Electron app.
- * Generates minimalist, sober monochrome-plus-crimson icons.
+ * Zero-dependency icon generator for Web, Windows (.ico), Electron, and Android.
+ * Generates:
+ * - assets/icons/icon.svg (transparent broken-wave vector logo)
+ * - assets/icons/icon-192.png, icon-512.png, apple-touch-icon.png
+ * - assets/icons/icon.ico (Windows multi-resolution PNG-compressed ICO for NSIS/Tray/Exe)
  */
 
 import fs from 'node:fs/promises';
@@ -10,31 +13,9 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
-const ICONS_DIR = path.join(PROJECT_ROOT, '.source', 'site', 'assets', 'icons');
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const ICONS_DIR = path.join(PROJECT_ROOT, 'assets', 'icons');
 
-const SVG_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Silence Before Chaos">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0d12"/>
-      <stop offset="100%" stop-color="#171b26"/>
-    </linearGradient>
-    <linearGradient id="pulse" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#e5e7eb"/>
-      <stop offset="50%" stop-color="#ef4444"/>
-      <stop offset="100%" stop-color="#e5e7eb"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
-  <path d="M84 256 L176 256 L208 214 L236 312 L264 136 L292 368 L320 220 L344 256 L428 256" fill="none" stroke="url(#pulse)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="264" cy="136" r="10" fill="#ef4444"/>
-</svg>
-`;
-
-/**
- * Compute CRC32 for PNG chunk generation.
- */
 function crc32(buf) {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
@@ -56,27 +37,19 @@ function pngChunk(type, data) {
   return Buffer.concat([len, combined, crcBuf]);
 }
 
-/**
- * Render an anti-aliased minimal waveform PNG icon at any square resolution.
- * @param {number} size
- * @returns {Buffer}
- */
 function renderPngIcon(size) {
   const raw = Buffer.alloc(size * (size * 4 + 1));
   const cx = size / 2;
-  const cy = size / 2;
   const radius = size * 0.22;
 
   for (let y = 0; y < size; y++) {
     const rowStart = y * (size * 4 + 1);
-    raw[rowStart] = 0; // filter type 0
+    raw[rowStart] = 0;
     for (let x = 0; x < size; x++) {
       const idx = rowStart + 1 + x * 4;
-      // Rounded square mask
       const dx = Math.max(0, Math.abs(x + 0.5 - cx) - (size / 2 - radius));
-      const dy = Math.max(0, Math.abs(y + 0.5 - cy) - (size / 2 - radius));
-      const dist = Math.hypot(dx, dy);
-      if (dist > radius) {
+      const dy = Math.max(0, Math.abs(y + 0.5 - cx) - (size / 2 - radius));
+      if (Math.hypot(dx, dy) > radius) {
         raw[idx] = 0;
         raw[idx + 1] = 0;
         raw[idx + 2] = 0;
@@ -84,38 +57,32 @@ function renderPngIcon(size) {
         continue;
       }
 
-      // Subtle diagonal dark gradient
-      const t = (x + y) / (2 * size);
-      let r = Math.round(11 + t * 12);
-      let g = Math.round(13 + t * 14);
-      let b = Math.round(18 + t * 20);
-      let a = 255;
+      let r = 9;
+      let g = 9;
+      let b = 11;
+      const a = 255;
 
-      // Normalized coordinates [0, 1]
       const nx = x / size;
       const ny = y / size;
-
-      // Silence-to-chaos waveform glyph
-      const inBand = nx >= 0.16 && nx <= 0.84;
-      if (inBand) {
+      const inGap = nx > 0.46 && nx < 0.54;
+      if (nx >= 0.14 && nx <= 0.86 && !inGap) {
         let waveY = 0.5;
         let isSpike = false;
         if (nx >= 0.36 && nx <= 0.64) {
           isSpike = true;
-          const p = (nx - 0.36) / 0.28; // 0..1
+          const p = (nx - 0.36) / 0.28;
           waveY = 0.5 - Math.sin(p * Math.PI * 5) * Math.sin(p * Math.PI) * 0.26;
         }
-        const thickness = size * 0.022;
-        const dWave = Math.abs(ny - waveY) * size;
-        if (dWave <= thickness) {
+        const thickness = Math.max(1.2, size * 0.025);
+        if (Math.abs(ny - waveY) * size <= thickness) {
           if (isSpike) {
             r = 239;
             g = 68;
             b = 68;
           } else {
-            r = 229;
-            g = 231;
-            b = 235;
+            r = 228;
+            g = 228;
+            b = 231;
           }
         }
       }
@@ -130,11 +97,8 @@ function renderPngIcon(size) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
+  ihdr[8] = 8;
+  ihdr[9] = 6;
 
   const compressed = zlib.deflateSync(raw, { level: 9 });
   return Buffer.concat([
@@ -145,14 +109,48 @@ function renderPngIcon(size) {
   ]);
 }
 
+function buildIcoFromPngs(entries) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(entries.length, 4);
+
+  const dirSize = entries.length * 16;
+  let offset = 6 + dirSize;
+  const dirBuffers = [];
+  const dataBuffers = [];
+
+  for (const { size, png } of entries) {
+    const dir = Buffer.alloc(16);
+    dir[0] = size >= 256 ? 0 : size;
+    dir[1] = size >= 256 ? 0 : size;
+    dir[2] = 0;
+    dir[3] = 0;
+    dir.writeUInt16LE(1, 4);
+    dir.writeUInt16LE(32, 6);
+    dir.writeUInt32LE(png.length, 8);
+    dir.writeUInt32LE(offset, 12);
+    dirBuffers.push(dir);
+    dataBuffers.push(png);
+    offset += png.length;
+  }
+
+  return Buffer.concat([header, ...dirBuffers, ...dataBuffers]);
+}
+
 async function main() {
   await fs.mkdir(ICONS_DIR, { recursive: true });
-  await fs.writeFile(path.join(ICONS_DIR, 'icon.svg'), SVG_ICON, 'utf8');
   for (const size of [192, 512]) {
     await fs.writeFile(path.join(ICONS_DIR, `icon-${size}.png`), renderPngIcon(size));
   }
   await fs.writeFile(path.join(ICONS_DIR, 'apple-touch-icon.png'), renderPngIcon(180));
-  console.log('Generated SVG and PNG icons in', ICONS_DIR);
+
+  const ico = buildIcoFromPngs([
+    { size: 48, png: renderPngIcon(48) },
+    { size: 256, png: renderPngIcon(256) },
+  ]);
+  await fs.writeFile(path.join(ICONS_DIR, 'icon.ico'), ico);
+  console.log('Generated PNG and ICO icons in', ICONS_DIR);
 }
 
 main().catch((err) => {

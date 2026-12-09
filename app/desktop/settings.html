@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
+    />
+    <title>Settings — Please enjoy the silence before the chaos</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --surface: #111114;
+        --border: #27272a;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+        --accent: #fafafa;
+        --accent-fg: #09090b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 1.5rem;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.25rem;
+      }
+      p.sub {
+        margin: 0 0 1.25rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+      label.row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        cursor: pointer;
+        font-size: 0.92rem;
+      }
+      label.row small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #ef4444;
+        cursor: pointer;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1.25rem;
+      }
+      button {
+        min-height: 38px;
+        padding: 0 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+      }
+      .status {
+        margin-top: 0.85rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Desktop &amp; Background Settings</h1>
+    <p class="sub">Configure startup and system tray behavior for Please enjoy the silence before the chaos.</p>
+
+    <div class="card">
+      <label class="row">
+        <span>
+          <strong>Launch at Windows Startup</strong>
+          <small>Automatically starts in background when you sign in to Windows.</small>
+        </span>
+        <input id="opt-login" type="checkbox" />
+      </label>
+
+      <label class="row">
+        <span>
+          <strong>Start Minimized in System Tray</strong>
+          <small>Runs silently in the taskbar triangle without opening a window.</small>
+        </span>
+        <input id="opt-bg" type="checkbox" />
+      </label>
+
+      <label class="row">
+        <span>
+          <strong>Background Audio Enabled</strong>
+          <small>Allow chaos sounds to fire while running in the background.</small>
+        </span>
+        <input id="opt-audio" type="checkbox" />
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="btn-live" class="primary" type="button">Open Live Window</button>
+      <button id="btn-tray" type="button">Hide to Tray</button>
+      <button id="btn-quit" type="button">Quit App</button>
+    </div>
+
+    <p id="status" class="status"></p>
+
+    <script>
+      const optLogin = document.getElementById('opt-login');
+      const optBg = document.getElementById('opt-bg');
+      const optAudio = document.getElementById('opt-audio');
+      const status = document.getElementById('status');
+
+      async function load() {
+        const s = await window.chaosCompanion.getSettings();
+        optLogin.checked = Boolean(s.startAtLogin);
+        optBg.checked = Boolean(s.startInBackground);
+        optAudio.checked = Boolean(s.backgroundAudioEnabled);
+      }
+
+      async function save() {
+        const updated = await window.chaosCompanion.updateSettings({
+          startAtLogin: optLogin.checked,
+          startInBackground: optBg.checked,
+          backgroundAudioEnabled: optAudio.checked,
+        });
+        status.textContent = updated.startAtLogin
+          ? 'Saved — Startup background mode is active.'
+          : 'Saved.';
+      }
+
+      optLogin.addEventListener('change', save);
+      optBg.addEventListener('change', save);
+      optAudio.addEventListener('change', save);
+
+      document.getElementById('btn-live').addEventListener('click', () => window.chaosCompanion.openLive());
+      document.getElementById('btn-tray').addEventListener('click', () => window.chaosCompanion.hideToTray());
+      document.getElementById('btn-quit').addEventListener('click', () => window.chaosCompanion.quitApp());
+
+      load();
+    </script>
+  </body>
+</html>

@@ -1,8 +1,8 @@
 /**
- * Shared UI Shell: Mobile Burger Menu, Footer Theme/Language Controls, and 404 Redirect.
+ * Shared UI Shell: Mobile Burger Menu, Footer Theme Button, Full-Name Language Selector, and 404 Redirect.
  */
 
-import { initThemeControl } from './theme.js';
+import { initThemeControl, getStoredThemePreference, updateThemeButtonLabel } from './theme.js';
 import { initLanguageSelector } from './i18n.js';
 
 function initBurgerMenu() {
@@ -23,8 +23,10 @@ function initBurgerMenu() {
   });
 }
 
+initLanguageSelector(() => {
+  updateThemeButtonLabel(getStoredThemePreference());
+});
 initThemeControl();
-initLanguageSelector();
 initBurgerMenu();
 
 if (document.body.dataset.page === '404') {

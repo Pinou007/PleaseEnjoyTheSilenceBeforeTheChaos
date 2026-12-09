@@ -1,13 +1,16 @@
 {
   "name": "silence-before-chaos-desktop",
-  "version": "1.0.0",
-  "description": "Background system-tray desktop companion for Please enjoy the silence before the chaos.",
+  "version": "1.1.0",
+  "description": "Synchronized global silence and sudden chaos desktop companion with background system tray and startup mode.",
+  "author": "Pinou007 <https://pinou007.fr/>",
+  "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "start:local": "electron . --local",
-    "build:win": "electron-builder --win nsis",
-    "build:linux": "electron-builder --linux tar.gz AppImage"
+    "start:bg": "electron . --background",
+    "sync:web": "node sync-web.mjs",
+    "build:win": "node sync-web.mjs && electron-builder --win nsis portable",
+    "build:linux": "node sync-web.mjs && electron-builder --linux tar.gz"
   },
   "devDependencies": {
     "electron": "^35.0.0",
@@ -16,41 +19,46 @@
   "build": {
     "appId": "fr.pinou007.silencebeforechaos",
     "productName": "Silence Before Chaos",
-    "artifactName": "Silence-Before-Chaos-Setup-${version}.${ext}",
+    "copyright": "Copyright © 2026 Pinou007",
     "directories": {
-      "output": "dist"
+      "output": "dist-v2",
+      "buildResources": "build"
     },
+    "asarUnpack": [
+      "web/assets/icons/*"
+    ],
     "files": [
       "main.js",
       "preload.js",
+      "settings.html",
       "package.json",
-      {
-        "from": "../../",
-        "to": "web",
-        "filter": [
-          "index.html",
-          "live.html",
-          "download.html",
-          "privacy.html",
-          "404.html",
-          "sounds.json",
-          "sounds-urls.txt",
-          "assets/**/*",
-          "song/**/*"
-        ]
-      }
+      "web/**/*"
     ],
     "win": {
-      "target": ["nsis"],
-      "icon": "../../assets/icons/icon-512.png"
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "../../assets/icons/icon.ico"
     },
     "nsis": {
+      "artifactName": "Silence-Before-Chaos-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Silence Before Chaos",
+      "menuCategory": "Please enjoy the silence before the chaos",
+      "license": "build/license.txt",
+      "include": "build/installer.nsh",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "Silence-Before-Chaos-Background-${version}.${ext}"
     },
     "linux": {
-      "target": ["AppImage", "tar.gz"],
+      "target": ["tar.gz"],
       "artifactName": "Silence-Before-Chaos-${version}-linux.${ext}",
       "icon": "../../assets/icons/icon-512.png",
       "category": "Audio"

@@ -8,6 +8,8 @@ node_modules/
 app/desktop/node_modules/
 app/desktop/dist/
 app/desktop/dist-v1/
+app/desktop/dist-v2/
+app/desktop/web/
 app/mobile/node_modules/
 app/mobile/android/.gradle/
 app/mobile/android/app/build/
