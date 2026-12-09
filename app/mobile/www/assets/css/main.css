@@ -42,18 +42,18 @@ body {
 }
 
 .container {
-  width: min(980px, 100% - 2.25rem);
+  width: min(980px, 100% - 3rem);
   margin-inline: auto;
 }
 
 /* Prepared Responsive Ad Slots (collapsed cleanly until ad content is injected) */
 .ad-slot:empty {
-  display: none;
+  display: none !important;
 }
 
 .ad-slot-top,
 .ad-slot-bottom {
-  width: min(980px, 100% - 2.25rem);
+  width: min(980px, 100% - 3rem);
   margin: 0.75rem auto;
   min-height: 90px;
   border: 1px dashed var(--border-color);
@@ -69,6 +69,14 @@ body {
   align-items: stretch;
   gap: 1.5rem;
   width: 100%;
+  padding-inline: 1.5rem;
+}
+
+.page-shell > .container {
+  flex: 0 1 980px;
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
 }
 
 .ad-slot-rail {
@@ -258,10 +266,8 @@ body {
 
 .btn-connect:active,
 .btn-connect.is-connecting {
-  transform: scale(0.93);
-  background-color: var(--curve-chaos);
-  border-color: var(--curve-chaos);
-  color: #ffffff;
+  transform: scale(0.96);
+  opacity: 0.88;
 }
 
 .btn-secondary {
@@ -661,6 +667,10 @@ body.live-body.is-chaos {
 
   .container {
     width: calc(100% - 2rem);
+  }
+
+  .page-shell {
+    padding-inline: 1rem;
   }
 
   .header-inner {
