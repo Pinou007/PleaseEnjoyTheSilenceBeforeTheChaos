@@ -21,35 +21,26 @@
     <script type="module" src="assets/js/live.js"></script>
   </head>
   <body class="live-body" data-page="live">
-    <div class="live-topbar">
-      <a id="live-back-btn" class="back-btn" href="/">
-        <span aria-hidden="true">&larr;</span>
-        <span data-i18n="btnBack">Back</span>
+    <div id="live-topbar" class="live-topbar">
+      <a id="live-back-btn" class="picto-btn" href="/" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"></path>
+        </svg>
       </a>
 
       <div class="live-controls-bar">
-        <button id="live-fs-btn" class="back-btn" type="button">
-          <span data-fs-label data-i18n="btnFullscreenEnter">Fullscreen</span>
+        <button id="live-share-btn" class="picto-btn" type="button" aria-label="Share">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
         </button>
-
-        <button id="app-settings-btn" class="back-btn is-hidden" type="button" data-i18n="appSettingsBtn">
-          Settings
-        </button>
-      </div>
-    </div>
-
-    <aside class="ad-slot live-ad-corner" data-ad-slot="live-corner" aria-label="Advertisement"></aside>
-
-    <main class="live-center">
-      <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
-
-      <div class="loaded-row">
-        <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
-          Loaded: waiting for next chaos sound...
-        </p>
 
         <div id="volume-wrap" class="volume-wrap">
-          <button id="volume-btn" class="volume-btn" type="button" aria-label="Volume">
+          <button id="volume-btn" class="picto-btn" type="button" aria-label="Volume">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -61,18 +52,59 @@
             <span id="volume-value" class="volume-val">100%</span>
           </div>
         </div>
+
+        <button id="live-fs-btn" class="picto-btn" type="button" aria-label="Fullscreen">
+          <svg data-fs-icon="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+          </svg>
+          <svg class="is-hidden" data-fs-icon="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"></path>
+          </svg>
+        </button>
+
+        <button id="app-settings-btn" class="picto-btn is-hidden" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty prepared ad slots for live view (hidden while empty) -->
+    <aside class="ad-slot live-ad-top-right" data-ad-slot="live-top-right" aria-label="Advertisement"></aside>
+    <aside class="ad-slot live-ad-bottom-right" data-ad-slot="live-bottom-right" aria-label="Advertisement"></aside>
+
+    <div id="live-center" class="page-shell">
+      <aside class="ad-slot ad-slot-rail" data-ad-slot="live-left" aria-label="Advertisement"></aside>
+
+      <main class="live-center">
+        <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
+        <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
+          Loaded: waiting for next chaos sound...
+        </p>
+        <p id="live-unlock-hint" class="live-unlock-hint is-hidden" data-i18n="liveTapHint">
+          Tap anywhere if your browser muted initial playback
+        </p>
+      </main>
+
+      <aside class="ad-slot ad-slot-rail" data-ad-slot="live-right" aria-label="Advertisement"></aside>
+    </div>
+
+    <aside class="ad-slot live-ad-mobile-bottom" data-ad-slot="live-mobile-bottom" aria-label="Advertisement"></aside>
+
+    <!-- Full-Page In-App Settings View (NOT a popup) -->
+    <section id="app-settings-view" class="app-settings-view is-hidden" aria-labelledby="app-settings-title">
+      <div class="app-settings-header">
+        <button id="app-settings-back" class="picto-btn" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h1 id="app-settings-title" data-i18n="settingsTitle">Application Settings</h1>
       </div>
 
-      <p id="live-unlock-hint" class="live-unlock-hint is-hidden" data-i18n="liveTapHint">
-        Tap anywhere if your browser muted initial playback
-      </p>
-    </main>
-
-    <!-- In-Window Desktop Settings Panel -->
-    <div id="app-settings-panel" class="app-settings-panel is-hidden" role="dialog" aria-modal="true" aria-labelledby="app-settings-title">
-      <div class="app-settings-card">
-        <h2 id="app-settings-title" data-i18n="settingsTitle">Application Settings</h2>
-
+      <div class="app-settings-list">
         <label class="settings-row" for="app-lang-select">
           <strong data-i18n="settingsLang">Language</strong>
           <select id="app-lang-select" class="footer-select">
@@ -91,7 +123,25 @@
           </select>
         </label>
 
-        <label class="settings-row">
+        <div class="settings-row">
+          <strong data-i18n="settingsTheme">Theme</strong>
+          <button id="theme-cycle-btn" class="footer-btn" type="button" aria-label="Switch theme">
+            <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <path d="M8 21h8M12 17v4"></path>
+            </svg>
+            <svg class="is-hidden" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="is-hidden" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span data-theme-label data-i18n="themeSystem">Theme: System</span>
+          </button>
+        </div>
+
+        <label class="settings-row" data-desktop-only>
           <span>
             <strong data-i18n="settingsStartup">Launch at Windows Startup</strong>
             <small data-i18n="settingsStartupDesc">Automatically starts when you sign in.</small>
@@ -99,28 +149,22 @@
           <input id="opt-login" type="checkbox" />
         </label>
 
-        <label class="settings-row">
+        <label class="settings-row" data-desktop-only>
           <span>
-            <strong data-i18n="settingsBg">Run in Background (Tray)</strong>
-            <small data-i18n="settingsBgDesc">Hides window to taskbar tray on launch.</small>
+            <strong data-i18n="settingsBg">Background Mode</strong>
+            <small data-i18n="settingsBgDesc">Hides window on launch.</small>
           </span>
           <input id="opt-bg" type="checkbox" />
         </label>
 
-        <label class="settings-row">
+        <label class="settings-row" data-desktop-only>
           <span>
             <strong data-i18n="settingsAudio">Background Audio Active</strong>
             <small data-i18n="settingsAudioDesc">Allow chaos sounds while minimized.</small>
           </span>
           <input id="opt-audio" type="checkbox" />
         </label>
-
-        <div>
-          <button id="app-settings-close" class="btn btn-primary" type="button" data-i18n="settingsClose">
-            Close Settings
-          </button>
-        </div>
       </div>
-    </div>
+    </section>
   </body>
 </html>

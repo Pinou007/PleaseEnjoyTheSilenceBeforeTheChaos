@@ -1,9 +1,7 @@
 /**
  * Zero-dependency icon generator for Web, Windows (.ico), Electron, and Android.
- * Generates:
- * - assets/icons/icon.svg (transparent broken-wave vector logo)
- * - assets/icons/icon-192.png, icon-512.png, apple-touch-icon.png
- * - assets/icons/icon.ico (Windows multi-resolution PNG-compressed ICO for NSIS/Tray/Exe)
+ * Generates high-contrast white-background rounded-square PNG & ICO icons
+ * with a crisp dark broken waveform and vivid crimson center spike.
  */
 
 import fs from 'node:fs/promises';
@@ -49,7 +47,8 @@ function renderPngIcon(size) {
       const idx = rowStart + 1 + x * 4;
       const dx = Math.max(0, Math.abs(x + 0.5 - cx) - (size / 2 - radius));
       const dy = Math.max(0, Math.abs(y + 0.5 - cx) - (size / 2 - radius));
-      if (Math.hypot(dx, dy) > radius) {
+      const dist = Math.hypot(dx, dy);
+      if (dist > radius) {
         raw[idx] = 0;
         raw[idx + 1] = 0;
         raw[idx + 2] = 0;
@@ -57,32 +56,39 @@ function renderPngIcon(size) {
         continue;
       }
 
-      let r = 9;
-      let g = 9;
-      let b = 11;
+      // Crisp clean white background with subtle dark border
+      let r = 250;
+      let g = 250;
+      let b = 250;
       const a = 255;
+
+      if (dist > radius - Math.max(1.5, size * 0.02)) {
+        r = 212;
+        g = 212;
+        b = 216;
+      }
 
       const nx = x / size;
       const ny = y / size;
-      const inGap = nx > 0.46 && nx < 0.54;
-      if (nx >= 0.14 && nx <= 0.86 && !inGap) {
+      const inGap = nx > 0.45 && nx < 0.55;
+      if (nx >= 0.12 && nx <= 0.88 && !inGap) {
         let waveY = 0.5;
         let isSpike = false;
-        if (nx >= 0.36 && nx <= 0.64) {
+        if (nx >= 0.34 && nx <= 0.66) {
           isSpike = true;
-          const p = (nx - 0.36) / 0.28;
-          waveY = 0.5 - Math.sin(p * Math.PI * 5) * Math.sin(p * Math.PI) * 0.26;
+          const p = (nx - 0.34) / 0.32;
+          waveY = 0.5 - Math.sin(p * Math.PI * 5) * Math.sin(p * Math.PI) * 0.28;
         }
-        const thickness = Math.max(1.2, size * 0.025);
+        const thickness = Math.max(1.5, size * 0.032);
         if (Math.abs(ny - waveY) * size <= thickness) {
           if (isSpike) {
-            r = 239;
-            g = 68;
-            b = 68;
+            r = 220;
+            g = 38;
+            b = 38;
           } else {
-            r = 228;
-            g = 228;
-            b = 231;
+            r = 24;
+            g = 24;
+            b = 27;
           }
         }
       }
@@ -124,8 +130,6 @@ function buildIcoFromPngs(entries) {
     const dir = Buffer.alloc(16);
     dir[0] = size >= 256 ? 0 : size;
     dir[1] = size >= 256 ? 0 : size;
-    dir[2] = 0;
-    dir[3] = 0;
     dir.writeUInt16LE(1, 4);
     dir.writeUInt16LE(32, 6);
     dir.writeUInt32LE(png.length, 8);
@@ -150,7 +154,7 @@ async function main() {
     { size: 256, png: renderPngIcon(256) },
   ]);
   await fs.writeFile(path.join(ICONS_DIR, 'icon.ico'), ico);
-  console.log('Generated PNG and ICO icons in', ICONS_DIR);
+  console.log('Generated white-background PNG and ICO icons in', ICONS_DIR);
 }
 
 main().catch((err) => {

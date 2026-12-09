@@ -1,15 +1,14 @@
 /**
  * Dedicated Live Page (`live.html`)
- * - Shows ONLY the minimal live curve + loaded sound filename + smooth 0%–100% volume popover.
- * - Inside Electron / Android app wrappers, hides Back button and opens In-Window Settings panel.
- * - Includes rotating corner/rail ads, fullscreen toggle, screen shake, and phone vibration.
+ * - Centered minimal curve + loaded filename.
+ * - Topbar pictos: Back (hidden in native apps), Share, Volume (0%–100% click popover),
+ *   Fullscreen toggle, and Full-Page Settings (inside desktop/mobile app).
  */
 
 import { initThemeControl, getStoredThemePreference, updateThemeButtonLabel } from './theme.js';
 import { initLanguageSelector, applyLanguage, t } from './i18n.js';
 import { estimateServerClockOffsetMs, getLiveScheduleSnapshot } from './time-sync.js';
 import { ChaosAudioEngine } from './audio-engine.js';
-import { initAdSlots } from './ads.js';
 
 initLanguageSelector(() => updateThemeButtonLabel(getStoredThemePreference()));
 initThemeControl();
@@ -27,11 +26,15 @@ const isNativeApp = Boolean(
     (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
 );
 
+const liveTopbar = document.getElementById('live-topbar');
+const liveCenter = document.getElementById('live-center');
 const backBtn = document.getElementById('live-back-btn');
 const fsBtn = document.getElementById('live-fs-btn');
+const shareBtn = document.getElementById('live-share-btn');
 const settingsBtn = document.getElementById('app-settings-btn');
-const settingsPanel = document.getElementById('app-settings-panel');
-const settingsCloseBtn = document.getElementById('app-settings-close');
+const settingsView = document.getElementById('app-settings-view');
+const settingsBackBtn = document.getElementById('app-settings-back');
+
 const optLogin = document.getElementById('opt-login');
 const optBg = document.getElementById('opt-bg');
 const optAudio = document.getElementById('opt-audio');
@@ -50,62 +53,84 @@ if (isNativeApp && backBtn) {
   backBtn.classList.add('is-hidden');
 }
 
-function updateFullscreenLabel() {
+function updateFullscreenIcon() {
   if (!fsBtn) return;
-  const label = fsBtn.querySelector('[data-fs-label]');
-  if (label) {
-    label.textContent = document.fullscreenElement ? t('btnFullscreenExit') : t('btnFullscreenEnter');
-  }
+  const isFs = Boolean(document.fullscreenElement);
+  const enterIcon = fsBtn.querySelector('[data-fs-icon="enter"]');
+  const exitIcon = fsBtn.querySelector('[data-fs-icon="exit"]');
+  enterIcon?.classList.toggle('is-hidden', isFs);
+  exitIcon?.classList.toggle('is-hidden', !isFs);
+  fsBtn.setAttribute('aria-label', isFs ? t('btnFullscreenExit') : t('btnFullscreenEnter'));
 }
 
-async function initInWindowSettings() {
-  if (!window.chaosCompanion?.isDesktopApp || !settingsBtn || !settingsPanel) return;
+function openSettingsPage() {
+  liveTopbar?.classList.add('is-hidden');
+  liveCenter?.classList.add('is-hidden');
+  settingsView?.classList.remove('is-hidden');
+}
+
+function closeSettingsPage() {
+  settingsView?.classList.add('is-hidden');
+  liveTopbar?.classList.remove('is-hidden');
+  liveCenter?.classList.remove('is-hidden');
+}
+
+async function initFullPageSettings() {
+  if (!isNativeApp || !settingsBtn || !settingsView) return;
   settingsBtn.classList.remove('is-hidden');
 
+  const isDesktop = Boolean(window.chaosCompanion?.isDesktopApp);
+  for (const row of settingsView.querySelectorAll('[data-desktop-only]')) {
+    row.classList.toggle('is-hidden', !isDesktop);
+  }
+
   const loadIntoUI = async () => {
-    const s = await window.chaosCompanion.getSettings();
-    if (optLogin) optLogin.checked = Boolean(s.startAtLogin);
-    if (optBg) optBg.checked = Boolean(s.startInBackground);
-    if (optAudio) optAudio.checked = Boolean(s.backgroundAudioEnabled);
     if (appLangSelect) appLangSelect.value = document.documentElement.lang || 'en';
+    if (isDesktop && window.chaosCompanion?.getSettings) {
+      const s = await window.chaosCompanion.getSettings();
+      if (optLogin) optLogin.checked = Boolean(s.startAtLogin);
+      if (optBg) optBg.checked = Boolean(s.startInBackground);
+      if (optAudio) optAudio.checked = Boolean(s.backgroundAudioEnabled);
+    }
   };
 
   const saveFromUI = async () => {
+    if (!isDesktop || !window.chaosCompanion?.updateSettings) return;
     await window.chaosCompanion.updateSettings({
       startAtLogin: Boolean(optLogin?.checked),
       startInBackground: Boolean(optBg?.checked),
       backgroundAudioEnabled: Boolean(optAudio?.checked),
       volume: audioEngine.volume,
+      lang: document.documentElement.lang || 'en',
     });
   };
 
   settingsBtn.addEventListener('click', async () => {
     await loadIntoUI();
-    settingsPanel.classList.remove('is-hidden');
+    openSettingsPage();
   });
 
-  settingsCloseBtn?.addEventListener('click', () => {
-    settingsPanel.classList.add('is-hidden');
-  });
-
-  settingsPanel.addEventListener('click', (e) => {
-    if (e.target === settingsPanel) settingsPanel.classList.add('is-hidden');
-  });
+  settingsBackBtn?.addEventListener('click', closeSettingsPage);
 
   optLogin?.addEventListener('change', saveFromUI);
   optBg?.addEventListener('change', saveFromUI);
   optAudio?.addEventListener('change', saveFromUI);
-  appLangSelect?.addEventListener('change', (e) => {
+  appLangSelect?.addEventListener('change', async (e) => {
     applyLanguage(e.target.value);
-    updateFullscreenLabel();
+    updateThemeButtonLabel(getStoredThemePreference());
+    updateFullscreenIcon();
+    await saveFromUI();
   });
 
-  window.chaosCompanion.onOpenSettings?.(async () => {
+  // Sync detected OS/browser language to Electron tray on initial boot
+  await saveFromUI();
+
+  window.chaosCompanion?.onOpenSettings?.(async () => {
     await loadIntoUI();
-    settingsPanel.classList.remove('is-hidden');
+    openSettingsPage();
   });
 
-  window.chaosCompanion.onVolumeChange?.((val) => {
+  window.chaosCompanion?.onVolumeChange?.((val) => {
     audioEngine.setVolume(val);
     syncVolumeUI();
   });
@@ -290,6 +315,22 @@ async function init() {
     window.chaosCompanion?.updateSettings?.({ volume: next });
   });
 
+  shareBtn?.addEventListener('click', async () => {
+    const shareUrl = 'https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/';
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Please enjoy the silence before the chaos',
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback
+      }
+    }
+    navigator.clipboard?.writeText(shareUrl).catch(() => {});
+  });
+
   fsBtn?.addEventListener('click', () => {
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
@@ -297,19 +338,15 @@ async function init() {
       document.documentElement.requestFullscreen?.().catch(() => {});
     }
   });
-  document.addEventListener('fullscreenchange', updateFullscreenLabel);
-  updateFullscreenLabel();
+  document.addEventListener('fullscreenchange', updateFullscreenIcon);
+  updateFullscreenIcon();
 
-  await initInWindowSettings();
+  await initFullPageSettings();
 
   audioEngine.onUnlockChange = updateUnlockHint;
   audioEngine.onChaosStrike = triggerShake;
   audioEngine.init();
   updateUnlockHint();
-
-  if (!isNativeApp) {
-    initAdSlots(document);
-  }
 
   const [, offset] = await Promise.all([loadSoundPool(), estimateServerClockOffsetMs()]);
   state.clockOffsetMs = offset;

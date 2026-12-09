@@ -1,6 +1,6 @@
 {
   "name": "please-enjoy-the-silence-before-the-chaos",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Synchronized global silence and sudden chaos desktop application with integrated startup, background tray, language, and volume controls.",
   "author": "Pinou007 <https://www.pinou007.fr/>",
   "license": "MIT",
@@ -9,7 +9,7 @@
     "start": "electron .",
     "start:bg": "electron . --background",
     "sync:web": "node sync-web.mjs",
-    "build:win": "node sync-web.mjs && electron-builder --win nsis",
+    "build:win": "node sync-web.mjs && electron-builder --win nsis portable",
     "build:linux": "node sync-web.mjs && electron-builder --linux tar.gz"
   },
   "devDependencies": {
@@ -21,7 +21,7 @@
     "productName": "Please Enjoy The Silence Before The Chaos",
     "copyright": "Copyright © 2026 Pinou007",
     "directories": {
-      "output": "dist-v4",
+      "output": "dist-v5",
       "buildResources": "build"
     },
     "asarUnpack": [
@@ -35,9 +35,13 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
       ],
       "icon": "../../assets/icons/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Please-Enjoy-The-Silence-Before-The-Chaos-Portable-${version}.${ext}"
     },
     "nsis": {
       "artifactName": "Please-Enjoy-The-Silence-Before-The-Chaos-Setup-${version}.${ext}",

@@ -56,11 +56,24 @@ test('UTC minute schedule is deterministic and never overlaps', async () => {
   const a = getBlockSchedule(blockIndex, manifest.sounds);
   const b = getBlockSchedule(blockIndex, manifest.sounds);
   assert.deepEqual(a, b);
-  assert.ok(a.length >= 2 && a.length <= 3);
+  assert.equal(a.length, 2);
 
   for (let i = 1; i < a.length; i++) {
-    assert.ok(a[i].startMs - a[i - 1].startMs >= 35_000);
+    assert.ok(a[i].startMs - a[i - 1].startMs >= 90_000);
     assert.ok(a[i].startMs > a[i - 1].endMs);
+  }
+});
+
+test('never schedules the same sound twice in a row across blocks', async () => {
+  const manifest = await generateManifest();
+  let previousKey = null;
+  for (let b = 5900000; b < 5900200; b++) {
+    const events = getBlockSchedule(b, manifest.sounds, previousKey);
+    for (const ev of events) {
+      const key = ev.sound.key || ev.sound.url;
+      assert.notEqual(key, previousKey);
+      previousKey = key;
+    }
   }
 });
 
@@ -94,7 +107,12 @@ test('root files CNAME, index.html, download.html, privacy.html, and 404.html ar
 
 test('live snapshot captures active chaos mid-sound', async () => {
   const manifest = await generateManifest();
-  const events = getBlockSchedule(29800000, manifest.sounds);
+  const blockIndex = 5900000;
+  const prevPrev = getBlockSchedule(blockIndex - 2, manifest.sounds, null);
+  const prevLast = prevPrev.at(-1)?.sound.key || null;
+  const prev = getBlockSchedule(blockIndex - 1, manifest.sounds, prevLast);
+  const currExcluded = prev.at(-1)?.sound.key || null;
+  const events = getBlockSchedule(blockIndex, manifest.sounds, currExcluded);
   const ev = events[0];
   const snap = getLiveScheduleSnapshot(ev.startMs + 150, manifest.sounds);
   assert.equal(snap.activeEvent?.eventId, ev.eventId);

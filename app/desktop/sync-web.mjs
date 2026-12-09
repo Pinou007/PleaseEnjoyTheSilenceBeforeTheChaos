@@ -10,7 +10,7 @@ const DEST = path.join(__dirname, 'web');
 async function main() {
   await fs.rm(DEST, { recursive: true, force: true });
   await fs.mkdir(DEST, { recursive: true });
-  for (const file of ['index.html', 'live.html', 'download.html', 'privacy.html', 'report.html', '404.html', 'sounds.json', 'sounds-urls.txt', 'ads.json']) {
+  for (const file of ['index.html', 'live.html', 'download.html', 'privacy.html', 'report.html', '404.html', 'sounds.json', 'sounds-urls.txt']) {
     await fs.copyFile(path.join(ROOT, file), path.join(DEST, file));
   }
   await fs.cp(path.join(ROOT, 'assets'), path.join(DEST, 'assets'), { recursive: true });

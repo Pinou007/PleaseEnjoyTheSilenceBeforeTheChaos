@@ -1,10 +1,9 @@
 /**
  * Download Page Controller (`download.html`)
- * Promotes visitor's detected OS and initializes rotating ad slots.
+ * Promotes visitor's detected OS and triggers subtle haptic feedback on download.
  */
 
 import './ui-shell.js';
-import { initAdSlots } from './ads.js';
 
 function detectPlatform() {
   const ua = (navigator.userAgent || '').toLowerCase();
@@ -25,6 +24,16 @@ if (grid) {
     featured.classList.add('is-featured');
     grid.prepend(featured);
   }
-}
 
-initAdSlots(document);
+  for (const link of grid.querySelectorAll('a[download]')) {
+    link.addEventListener('click', () => {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate([60, 30, 80]);
+        } catch {
+          // Ignore unsupported vibration
+        }
+      }
+    });
+  }
+}

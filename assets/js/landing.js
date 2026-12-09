@@ -6,7 +6,9 @@ import './ui-shell.js';
 import { t } from './i18n.js';
 import { estimateServerClockOffsetMs, getLiveScheduleSnapshot } from './time-sync.js';
 import { ChaosAudioEngine } from './audio-engine.js';
-import { initAdSlots } from './ads.js';
+
+const CONSENT_TS_KEY = 'chaos_consent_ts';
+const CONSENT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const connectBtn = document.getElementById('connect-btn');
 const navStartBtn = document.getElementById('nav-start-btn');
@@ -20,6 +22,7 @@ const liveCurveEl = document.getElementById('live-curve');
 const loadedFileEl = document.getElementById('live-loaded-file');
 const liveBackBtn = document.getElementById('live-back-btn');
 const liveFsBtn = document.getElementById('live-fs-btn');
+const liveShareBtn = document.getElementById('live-share-btn');
 
 const volumeWrap = document.getElementById('volume-wrap');
 const volumeBtn = document.getElementById('volume-btn');
@@ -34,8 +37,27 @@ const state = {
   clockOffsetMs: 0,
   isLive: false,
   lastLoadedLabel: '',
-  adsInitialized: false,
 };
+
+function hasValidConsent() {
+  try {
+    const raw = window.localStorage.getItem(CONSENT_TS_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    return Number.isFinite(ts) && Date.now() - ts < CONSENT_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function saveConsent() {
+  try {
+    window.localStorage.setItem(CONSENT_TS_KEY, String(Date.now()));
+    document.cookie = `chaos_consent=1; max-age=${7 * 24 * 60 * 60}; path=/; SameSite=Lax`;
+  } catch {
+    // Ignore storage restriction
+  }
+}
 
 function parseUrlsTxt(text) {
   const results = [];
@@ -75,7 +97,7 @@ async function loadSoundPool() {
       for (const s of manifest.sounds || []) merged.set(s.key || s.url, s);
     }
   } catch {
-    // Fallback to sounds-urls.txt
+    // Fallback
   }
 
   try {
@@ -158,12 +180,14 @@ function syncVolumeUI() {
   if (volumeValEl) volumeValEl.textContent = `${pct}%`;
 }
 
-function updateFullscreenBtnLabel() {
+function updateFullscreenIcon() {
   if (!liveFsBtn) return;
-  const label = liveFsBtn.querySelector('[data-fs-label]');
-  if (label) {
-    label.textContent = document.fullscreenElement ? t('btnFullscreenExit') : t('btnFullscreenEnter');
-  }
+  const isFs = Boolean(document.fullscreenElement);
+  const enterIcon = liveFsBtn.querySelector('[data-fs-icon="enter"]');
+  const exitIcon = liveFsBtn.querySelector('[data-fs-icon="exit"]');
+  enterIcon?.classList.toggle('is-hidden', isFs);
+  exitIcon?.classList.toggle('is-hidden', !isFs);
+  liveFsBtn.setAttribute('aria-label', isFs ? t('btnFullscreenExit') : t('btnFullscreenEnter'));
 }
 
 function renderLoop() {
@@ -194,23 +218,8 @@ function renderLoop() {
   window.requestAnimationFrame(renderLoop);
 }
 
-function openStartConfirm() {
-  if (confirmCheckbox) confirmCheckbox.checked = false;
-  if (confirmAcceptBtn) confirmAcceptBtn.disabled = true;
-  if (confirmDialog && typeof confirmDialog.showModal === 'function') {
-    confirmDialog.showModal();
-  }
-}
-
-function startConfirmedLive() {
-  if (confirmCheckbox && !confirmCheckbox.checked) return;
-  try {
-    window.localStorage.setItem('chaos_consent_accepted', '1');
-  } catch {
-    // Ignore storage restriction
-  }
+function launchLive() {
   confirmDialog?.close();
-
   audioEngine.onChaosStrike = triggerShake;
   audioEngine.init();
   audioEngine.tryUnlock();
@@ -221,16 +230,24 @@ function startConfirmedLive() {
   }
 
   state.isLive = true;
-  if (liveStage) {
-    liveStage.classList.remove('is-hidden');
-    if (!state.adsInitialized) {
-      state.adsInitialized = true;
-      initAdSlots(liveStage);
-    }
-  }
-  updateFullscreenBtnLabel();
+  if (liveStage) liveStage.classList.remove('is-hidden');
+  updateFullscreenIcon();
   if (window.location.pathname !== '/live.html') {
     window.history.pushState({ live: true }, '', 'live.html');
+  }
+}
+
+function handleStartAction() {
+  if (hasValidConsent()) {
+    launchLive();
+    return;
+  }
+  if (confirmCheckbox) confirmCheckbox.checked = false;
+  if (confirmAcceptBtn) confirmAcceptBtn.disabled = true;
+  if (confirmDialog && typeof confirmDialog.showModal === 'function') {
+    confirmDialog.showModal();
+  } else {
+    launchLive();
   }
 }
 
@@ -260,24 +277,44 @@ async function init() {
     syncVolumeUI();
   });
 
+  liveShareBtn?.addEventListener('click', async () => {
+    const shareUrl = window.location.origin + '/';
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Please enjoy the silence before the chaos',
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+    navigator.clipboard?.writeText(shareUrl).catch(() => {});
+  });
+
   connectBtn?.addEventListener('click', () => {
     connectBtn.classList.add('is-connecting');
     window.setTimeout(() => {
       connectBtn.classList.remove('is-connecting');
-      openStartConfirm();
+      handleStartAction();
     }, 120);
   });
 
   navStartBtn?.addEventListener('click', (e) => {
     e.preventDefault();
-    openStartConfirm();
+    handleStartAction();
   });
 
   confirmCheckbox?.addEventListener('change', () => {
     if (confirmAcceptBtn) confirmAcceptBtn.disabled = !confirmCheckbox.checked;
   });
 
-  confirmAcceptBtn?.addEventListener('click', startConfirmedLive);
+  confirmAcceptBtn?.addEventListener('click', () => {
+    if (confirmCheckbox && !confirmCheckbox.checked) return;
+    saveConsent();
+    launchLive();
+  });
   confirmCancelBtn?.addEventListener('click', () => confirmDialog?.close());
 
   liveBackBtn?.addEventListener('click', exitLive);
@@ -288,7 +325,7 @@ async function init() {
       document.documentElement.requestFullscreen?.().catch(() => {});
     }
   });
-  document.addEventListener('fullscreenchange', updateFullscreenBtnLabel);
+  document.addEventListener('fullscreenchange', updateFullscreenIcon);
 
   window.addEventListener('popstate', () => {
     if (state.isLive) exitLive();
@@ -298,7 +335,7 @@ async function init() {
   state.clockOffsetMs = offset;
 
   if (new URLSearchParams(window.location.search).get('start') === '1') {
-    openStartConfirm();
+    handleStartAction();
   }
 
   window.requestAnimationFrame(renderLoop);

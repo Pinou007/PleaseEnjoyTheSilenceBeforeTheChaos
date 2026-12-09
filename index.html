@@ -108,18 +108,12 @@
               </span>
               <span data-i18n="previewLabel">LIVE VIEW</span>
             </div>
-            <div class="preview-body">
-              <svg class="preview-wave-svg" viewBox="0 0 280 54" fill="none" aria-hidden="true">
-                <path
-                  d="M4 27 H92 L104 18 L114 36 L124 8 L134 46 L144 16 L154 32 L164 27 H276"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <span class="preview-file" data-i18n="previewWaiting">Loaded: waiting for sound...</span>
-            </div>
+            <img
+              class="preview-screenshot"
+              src="assets/images/preview-live.png"
+              alt="Please enjoy the silence before the chaos live screen"
+              loading="lazy"
+            />
           </aside>
         </div>
       </main>
@@ -201,20 +195,14 @@
       </div>
     </footer>
 
-    <!-- Start Confirmation Modal (Warning + Terms Checkbox) -->
+    <!-- Start Confirmation Modal (Remembered for 7 days via cookie/localStorage) -->
     <dialog id="start-confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
       <h2 id="confirm-title" data-i18n="confirmTitle">Before entering the silence</h2>
-      <p data-i18n="confirmCookies">
-        Warning: This website may play sudden, loud, and surprising sound effects without prior notice, trigger screen shake animations, and vibrate mobile devices.
-      </p>
-      <p data-i18n="confirmLoud">
-        By continuing, you accept strictly functional local storage (cookies/localStorage) used solely to store your theme, language, and volume level.
-      </p>
+      <p data-i18n="confirmCookies"></p>
+      <p data-i18n="confirmLoud"></p>
       <label class="confirm-check-row" for="confirm-checkbox">
         <input id="confirm-checkbox" type="checkbox" />
-        <span data-i18n="confirmCheckbox">
-          I accept the Terms of Use, Cookies, Loud Sound Warning, 5-year soul lease, Georges consent requirement, and classroom detention disclaimer.
-        </span>
+        <span data-i18n="confirmCheckbox"></span>
       </label>
       <div class="dialog-actions">
         <button id="confirm-accept-btn" class="btn btn-primary" type="button" disabled data-i18n="confirmAccept">
@@ -226,31 +214,28 @@
       </div>
     </dialog>
 
-    <!-- Instant Fullscreen Live Stage -->
+    <!-- Instant Fullscreen Live Stage (Pictos in topbar, strictly centered curve + filename) -->
     <div id="live-stage" class="live-stage is-hidden" role="region" aria-label="Live stage">
       <div class="live-topbar">
-        <button id="live-back-btn" class="back-btn" type="button">
-          <span aria-hidden="true">&larr;</span>
-          <span data-i18n="btnBack">Back</span>
+        <button id="live-back-btn" class="picto-btn" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+          </svg>
         </button>
 
-        <button id="live-fs-btn" class="back-btn" type="button">
-          <span data-fs-label data-i18n="btnFullscreenExit">Exit Fullscreen</span>
-        </button>
-      </div>
-
-      <aside class="ad-slot live-ad-corner" data-ad-slot="live-corner" aria-label="Advertisement"></aside>
-
-      <div class="live-center">
-        <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
-
-        <div class="loaded-row">
-          <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
-            Loaded: waiting for next chaos sound...
-          </p>
+        <div class="live-controls-bar">
+          <button id="live-share-btn" class="picto-btn" type="button" aria-label="Share">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
 
           <div id="volume-wrap" class="volume-wrap">
-            <button id="volume-btn" class="volume-btn" type="button" aria-label="Volume">
+            <button id="volume-btn" class="picto-btn" type="button" aria-label="Volume">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -262,8 +247,34 @@
               <span id="volume-value" class="volume-val">100%</span>
             </div>
           </div>
+
+          <button id="live-fs-btn" class="picto-btn" type="button" aria-label="Fullscreen">
+            <svg data-fs-icon="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+            </svg>
+            <svg class="is-hidden" data-fs-icon="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"></path>
+            </svg>
+          </button>
         </div>
       </div>
+
+      <!-- Empty prepared ad slots for live view (hidden while empty) -->
+      <aside class="ad-slot live-ad-top-right" data-ad-slot="live-top-right" aria-label="Advertisement"></aside>
+      <aside class="ad-slot live-ad-bottom-right" data-ad-slot="live-bottom-right" aria-label="Advertisement"></aside>
+
+      <div class="page-shell">
+        <aside class="ad-slot ad-slot-rail" data-ad-slot="live-left" aria-label="Advertisement"></aside>
+        <div class="live-center">
+          <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
+          <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
+            Loaded: waiting for next chaos sound...
+          </p>
+        </div>
+        <aside class="ad-slot ad-slot-rail" data-ad-slot="live-right" aria-label="Advertisement"></aside>
+      </div>
+
+      <aside class="ad-slot live-ad-mobile-bottom" data-ad-slot="live-mobile-bottom" aria-label="Advertisement"></aside>
     </div>
   </body>
 </html>

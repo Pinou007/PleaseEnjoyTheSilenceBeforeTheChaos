@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Silence Before Chaos</string>
-    <string name="title_activity_main">Silence Before Chaos</string>
+    <string name="app_name">Please Enjoy The Silence Before The Chaos</string>
+    <string name="title_activity_main">Please Enjoy The Silence Before The Chaos</string>
     <string name="package_name">fr.pinou007.silencebeforechaos</string>
     <string name="custom_url_scheme">fr.pinou007.silencebeforechaos</string>
+    <string name="widget_launch_label">Enter the Silence</string>
+    <string name="widget_sound_label">Instant Chaos Sound</string>
 </resources>

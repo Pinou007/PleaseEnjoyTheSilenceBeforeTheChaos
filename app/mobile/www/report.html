@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="theme-color" content="#09090b" />
+    <title>Report a Bug — Please enjoy the silence before the chaos</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <script type="module" src="assets/js/report.js"></script>
+  </head>
+  <body data-page="report">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <img class="brand-wave" src="assets/icons/icon.svg" alt="" width="44" height="18" />
+          <span class="brand-full" data-i18n="brandName">Please enjoy the silence before the chaos</span>
+          <span class="brand-short" aria-hidden="true">PETSBTC</span>
+        </a>
+
+        <button
+          id="burger-btn"
+          class="burger-btn"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="header-nav"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <nav id="header-nav" class="header-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/" data-i18n="navHome">Home</a>
+          <a class="nav-link" href="download.html" data-i18n="navDownload">Download</a>
+          <a class="nav-link" href="/?start=1" data-i18n="navStart">Start</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="page-shell">
+      <main class="container page-main">
+        <div class="page-header">
+          <h1 class="page-title" data-i18n="reportTitle">Report a Bug or Send Detention Proof</h1>
+          <p class="page-subtitle" data-i18n="reportSubtitle">
+            Fill in the form below to open a pre-filled issue directly on GitHub.
+          </p>
+        </div>
+
+        <div class="prose-card">
+          <form id="bug-report-form" class="report-form">
+            <div class="form-field">
+              <label for="report-topic" data-i18n="reportTopicLabel">Category</label>
+              <select id="report-topic" class="form-control">
+                <option value="Bug" data-i18n="reportCatBug">Report a Bug</option>
+                <option value="Sound" data-i18n="reportCatSound">Suggest a Funny Sound</option>
+                <option value="Feature" data-i18n="reportCatFeature">Feature Improvement</option>
+                <option value="Detention" data-i18n="reportCatDetention">Send a Detention / Punishment Photo</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="report-title" data-i18n="reportTitleLabel">Title</label>
+              <input id="report-title" class="form-control" type="text" required maxlength="120" />
+            </div>
+
+            <div class="form-field">
+              <label for="report-desc" data-i18n="reportDescLabel">Details (paste image links or describe what happened)</label>
+              <textarea id="report-desc" class="form-control" required maxlength="2500"></textarea>
+            </div>
+
+            <div>
+              <button class="btn btn-primary" type="submit" data-i18n="reportSubmit">
+                Open on GitHub
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-info">
+          <div class="footer-links">
+            <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
+            <a class="footer-link" href="/" data-i18n="navHome">Home</a>
+          </div>
+        </div>
+
+        <div class="footer-controls">
+          <button id="theme-cycle-btn" class="footer-btn" type="button" aria-label="Switch theme">
+            <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <path d="M8 21h8M12 17v4"></path>
+            </svg>
+            <svg class="is-hidden" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="is-hidden" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span data-theme-label data-i18n="themeSystem">Theme: System</span>
+          </button>
+
+          <select id="lang-select" class="footer-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="nl">Nederlands</option>
+            <option value="pl">Polski</option>
+            <option value="ru">Русский</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

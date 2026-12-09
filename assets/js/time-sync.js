@@ -1,14 +1,15 @@
 /**
  * Deterministic UTC Time-Sync Scheduler
  *
- * Divides UTC time into 3-minute blocks (`BLOCK_DURATION_MS = 180_000`) with
- * a guaranteed minimum 35-second silence gap between any two sounds (~50–85s
- * average silence) so tension builds before sudden chaos strikes.
+ * - Divides UTC time into 5-minute blocks (`BLOCK_DURATION_MS = 300_000`).
+ * - Schedules 2 chaos events per 5-minute block with a minimum 90-second gap
+ *   (`MIN_GAP_MS = 90_000`), creating ~2–2.5 minutes of silence between strikes.
+ * - Guarantees the same sound never plays twice in a row (even across block boundaries).
  */
 
-export const BLOCK_DURATION_MS = 180_000;
-const MIN_GAP_MS = 35_000;
-const EDGE_PADDING_MS = 6_000;
+export const BLOCK_DURATION_MS = 300_000;
+const MIN_GAP_MS = 90_000;
+const EDGE_PADDING_MS = 10_000;
 
 export function fnv1a32(str) {
   let hash = 0x811c9dc5;
@@ -31,7 +32,7 @@ export function mulberry32(seed) {
   };
 }
 
-export function pickSoundForSlot(blockIndex, eventIndex, sounds) {
+export function pickSoundForSlot(blockIndex, eventIndex, sounds, excludedKey = null) {
   if (!sounds || sounds.length === 0) return null;
   let bestSound = sounds[0];
   let bestScore = -1;
@@ -39,7 +40,8 @@ export function pickSoundForSlot(blockIndex, eventIndex, sounds) {
   for (let i = 0; i < sounds.length; i++) {
     const s = sounds[i];
     const key = s.key || s.filename || s.url || String(i);
-    const score = fnv1a32(`chaos-slot-v3:${blockIndex}:${eventIndex}:${key}`);
+    if (sounds.length > 1 && excludedKey && key === excludedKey) continue;
+    const score = fnv1a32(`chaos-slot-v4:${blockIndex}:${eventIndex}:${key}`);
     if (score > bestScore) {
       bestScore = score;
       bestSound = s;
@@ -48,13 +50,9 @@ export function pickSoundForSlot(blockIndex, eventIndex, sounds) {
   return bestSound;
 }
 
-export function getBlockSchedule(blockIndex, sounds) {
-  if (!sounds || sounds.length === 0) return [];
-  const blockStartMs = blockIndex * BLOCK_DURATION_MS;
-  const rng = mulberry32(fnv1a32(`chaos-window-v3:${blockIndex}`));
-
-  // 2 to 3 chaos triggers per 3-minute UTC window (~50–85s average silence)
-  const targetCount = 2 + Math.floor(rng() * 2);
+function getRawBlockOffsets(blockIndex) {
+  const rng = mulberry32(fnv1a32(`chaos-window-v4:${blockIndex}`));
+  const targetCount = 2;
   const usableSpan = BLOCK_DURATION_MS - EDGE_PADDING_MS * 2;
   const offsets = [];
 
@@ -64,14 +62,22 @@ export function getBlockSchedule(blockIndex, sounds) {
       offsets.push(candidate);
     }
   }
-
   offsets.sort((a, b) => a - b);
+  return offsets;
+}
 
+export function getBlockSchedule(blockIndex, sounds, initialExcludedKey = null) {
+  if (!sounds || sounds.length === 0) return [];
+  const blockStartMs = blockIndex * BLOCK_DURATION_MS;
+  const offsets = getRawBlockOffsets(blockIndex);
+
+  let prevKey = initialExcludedKey;
   return offsets.map((offsetMs, eventIndex) => {
-    const sound = pickSoundForSlot(blockIndex, eventIndex, sounds);
+    const sound = pickSoundForSlot(blockIndex, eventIndex, sounds, prevKey);
+    const key = sound.key || sound.filename || sound.url;
+    prevKey = key;
     const startMs = blockStartMs + offsetMs;
     const durationMs = Math.max(400, Math.min(sound.durationMs || 3500, 10000));
-    const key = sound.key || sound.filename || sound.url;
     return {
       eventId: `${blockIndex}-${eventIndex}-${key}`,
       blockIndex,
@@ -85,11 +91,16 @@ export function getBlockSchedule(blockIndex, sounds) {
 
 export function getLiveScheduleSnapshot(utcNowMs, sounds) {
   const currentBlock = Math.floor(utcNowMs / BLOCK_DURATION_MS);
-  const events = [
-    ...getBlockSchedule(currentBlock - 1, sounds),
-    ...getBlockSchedule(currentBlock, sounds),
-    ...getBlockSchedule(currentBlock + 1, sounds),
-  ];
+  const prevPrevBlock = getBlockSchedule(currentBlock - 2, sounds, null);
+  const prevLastKey = prevPrevBlock.length > 0 ? (prevPrevBlock[prevPrevBlock.length - 1].sound.key || prevPrevBlock[prevPrevBlock.length - 1].sound.url) : null;
+
+  const prevEvents = getBlockSchedule(currentBlock - 1, sounds, prevLastKey);
+  const currExcluded = prevEvents.length > 0 ? (prevEvents[prevEvents.length - 1].sound.key || prevEvents[prevEvents.length - 1].sound.url) : null;
+  const currEvents = getBlockSchedule(currentBlock, sounds, currExcluded);
+  const nextExcluded = currEvents.length > 0 ? (currEvents[currEvents.length - 1].sound.key || currEvents[currEvents.length - 1].sound.url) : null;
+  const nextEvents = getBlockSchedule(currentBlock + 1, sounds, nextExcluded);
+
+  const events = [...prevEvents, ...currEvents, ...nextEvents];
 
   let activeEvent = null;
   let lastEvent = null;
