@@ -15,8 +15,6 @@
     <script type="module" src="assets/js/report.js"></script>
   </head>
   <body data-page="report">
-    <div class="ad-slot ad-slot-top" data-ad-slot="top" aria-label="Advertisement"></div>
-
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">
@@ -41,18 +39,17 @@
         <nav id="header-nav" class="header-nav" aria-label="Main navigation">
           <a class="nav-link" href="/" data-i18n="navHome">Home</a>
           <a class="nav-link" href="download.html" data-i18n="navDownload">Download</a>
+          <a class="nav-link" href="/?start=1" data-i18n="navStart">Start</a>
         </nav>
       </div>
     </header>
 
     <div class="page-shell">
-      <aside class="ad-slot ad-slot-rail" data-ad-slot="left" aria-label="Advertisement"></aside>
-
       <main class="container page-main">
         <div class="page-header">
-          <h1 class="page-title" data-i18n="reportTitle">Report a Bug or Suggest a Sound</h1>
+          <h1 class="page-title" data-i18n="reportTitle">Report a Bug or Send Detention Proof</h1>
           <p class="page-subtitle" data-i18n="reportSubtitle">
-            Fill in the details below and submit to open a pre-filled issue directly on GitHub.
+            Fill in the form below to open a pre-filled issue directly on GitHub.
           </p>
         </div>
 
@@ -61,9 +58,10 @@
             <div class="form-field">
               <label for="report-topic" data-i18n="reportTopicLabel">Category</label>
               <select id="report-topic" class="form-control">
-                <option value="Bug" data-i18n="reportCatBug">Bug Report</option>
-                <option value="Sound" data-i18n="reportCatSound">Funny Sound Suggestion</option>
+                <option value="Bug" data-i18n="reportCatBug">Report a Bug</option>
+                <option value="Sound" data-i18n="reportCatSound">Suggest a Funny Sound</option>
                 <option value="Feature" data-i18n="reportCatFeature">Feature Improvement</option>
+                <option value="Detention" data-i18n="reportCatDetention">Send a Detention / Punishment Photo</option>
               </select>
             </div>
 
@@ -73,23 +71,19 @@
             </div>
 
             <div class="form-field">
-              <label for="report-desc" data-i18n="reportDescLabel">Details</label>
+              <label for="report-desc" data-i18n="reportDescLabel">Details (paste image links or describe what happened)</label>
               <textarea id="report-desc" class="form-control" required maxlength="2500"></textarea>
             </div>
 
             <div>
               <button class="btn btn-primary" type="submit" data-i18n="reportSubmit">
-                Open Issue on GitHub
+                Open on GitHub
               </button>
             </div>
           </form>
         </div>
       </main>
-
-      <aside class="ad-slot ad-slot-rail" data-ad-slot="right" aria-label="Advertisement"></aside>
     </div>
-
-    <div class="ad-slot ad-slot-bottom" data-ad-slot="bottom" aria-label="Advertisement"></div>
 
     <footer class="site-footer">
       <div class="container footer-grid">
@@ -125,6 +119,10 @@
             <option value="pt">Português</option>
             <option value="nl">Nederlands</option>
             <option value="pl">Polski</option>
+            <option value="ru">Русский</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="ar">العربية</option>
           </select>
         </div>
       </div>

@@ -8,6 +8,12 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
     <meta name="theme-color" content="#09090b" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Live — Please enjoy the silence before the chaos" />
+    <meta property="og:description" content="Enjoy the calm—until sudden chaos breaks the silence without warning." />
+    <meta property="og:image" content="https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/assets/images/preview-live.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Live — Please enjoy the silence before the chaos</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="stylesheet" href="assets/css/tokens.css" />
@@ -22,11 +28,9 @@
       </a>
 
       <div class="live-controls-bar">
-        <label class="intensity-control" for="intensity-range">
-          <span data-i18n="intensityLabel">Intensity</span>
-          <input id="intensity-range" type="range" min="20" max="200" step="5" value="100" />
-          <span id="intensity-value" class="intensity-val">100%</span>
-        </label>
+        <button id="live-fs-btn" class="back-btn" type="button">
+          <span data-fs-label data-i18n="btnFullscreenEnter">Fullscreen</span>
+        </button>
 
         <button id="app-settings-btn" class="back-btn is-hidden" type="button" data-i18n="appSettingsBtn">
           Settings
@@ -34,14 +38,89 @@
       </div>
     </div>
 
+    <aside class="ad-slot live-ad-corner" data-ad-slot="live-corner" aria-label="Advertisement"></aside>
+
     <main class="live-center">
       <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
-      <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
-        Loaded: waiting for next chaos sound...
-      </p>
+
+      <div class="loaded-row">
+        <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
+          Loaded: waiting for next chaos sound...
+        </p>
+
+        <div id="volume-wrap" class="volume-wrap">
+          <button id="volume-btn" class="volume-btn" type="button" aria-label="Volume">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+          <div class="volume-popover">
+            <input id="volume-range" type="range" min="0" max="100" step="1" value="100" aria-label="Volume percentage" />
+            <span id="volume-value" class="volume-val">100%</span>
+          </div>
+        </div>
+      </div>
+
       <p id="live-unlock-hint" class="live-unlock-hint is-hidden" data-i18n="liveTapHint">
         Tap anywhere if your browser muted initial playback
       </p>
     </main>
+
+    <!-- In-Window Desktop Settings Panel -->
+    <div id="app-settings-panel" class="app-settings-panel is-hidden" role="dialog" aria-modal="true" aria-labelledby="app-settings-title">
+      <div class="app-settings-card">
+        <h2 id="app-settings-title" data-i18n="settingsTitle">Application Settings</h2>
+
+        <label class="settings-row" for="app-lang-select">
+          <strong data-i18n="settingsLang">Language</strong>
+          <select id="app-lang-select" class="footer-select">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="nl">Nederlands</option>
+            <option value="pl">Polski</option>
+            <option value="ru">Русский</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="ar">العربية</option>
+          </select>
+        </label>
+
+        <label class="settings-row">
+          <span>
+            <strong data-i18n="settingsStartup">Launch at Windows Startup</strong>
+            <small data-i18n="settingsStartupDesc">Automatically starts when you sign in.</small>
+          </span>
+          <input id="opt-login" type="checkbox" />
+        </label>
+
+        <label class="settings-row">
+          <span>
+            <strong data-i18n="settingsBg">Run in Background (Tray)</strong>
+            <small data-i18n="settingsBgDesc">Hides window to taskbar tray on launch.</small>
+          </span>
+          <input id="opt-bg" type="checkbox" />
+        </label>
+
+        <label class="settings-row">
+          <span>
+            <strong data-i18n="settingsAudio">Background Audio Active</strong>
+            <small data-i18n="settingsAudioDesc">Allow chaos sounds while minimized.</small>
+          </span>
+          <input id="opt-audio" type="checkbox" />
+        </label>
+
+        <div>
+          <button id="app-settings-close" class="btn btn-primary" type="button" data-i18n="settingsClose">
+            Close Settings
+          </button>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

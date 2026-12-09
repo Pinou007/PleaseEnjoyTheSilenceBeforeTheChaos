@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/sitemap.xml

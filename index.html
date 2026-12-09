@@ -8,10 +8,37 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
     <meta name="theme-color" content="#09090b" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/" />
     <meta
       name="description"
-      content="Step into a calm, quiet room where peace feels permanent until sudden noise shatters the stillness at unpredictable moments."
+      content="Step into apparent calm until sudden, unpredictable sounds shatter the silence for everyone at once. Fullscreen web stream plus Windows and Android apps."
     />
+
+    <!-- Open Graph / Discord Embed -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Please enjoy the silence before the chaos" />
+    <meta property="og:title" content="Please enjoy the silence before the chaos" />
+    <meta
+      property="og:description"
+      content="Enjoy the calm—until sudden chaos breaks the silence without warning."
+    />
+    <meta property="og:url" content="https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/" />
+    <meta
+      property="og:image"
+      content="https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/assets/images/preview-home.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Please enjoy the silence before the chaos" />
+    <meta
+      name="twitter:description"
+      content="Enjoy the calm—until sudden chaos breaks the silence without warning."
+    />
+    <meta
+      name="twitter:image"
+      content="https://please-enjoy-the-silence-before-the-chaos.pinou007.fr/assets/images/preview-home.png"
+    />
+
     <title>Please enjoy the silence before the chaos</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="stylesheet" href="assets/css/tokens.css" />
@@ -19,8 +46,6 @@
     <script type="module" src="assets/js/landing.js"></script>
   </head>
   <body data-page="home">
-    <div class="ad-slot ad-slot-top" data-ad-slot="top" aria-label="Advertisement"></div>
-
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">
@@ -45,13 +70,12 @@
         <nav id="header-nav" class="header-nav" aria-label="Main navigation">
           <a class="nav-link" href="/" aria-current="page" data-i18n="navHome">Home</a>
           <a class="nav-link" href="download.html" data-i18n="navDownload">Download</a>
+          <a id="nav-start-btn" class="nav-link" href="live.html" data-i18n="navStart">Start</a>
         </nav>
       </div>
     </header>
 
     <div class="page-shell">
-      <aside class="ad-slot ad-slot-rail" data-ad-slot="left" aria-label="Advertisement"></aside>
-
       <main class="container concept-main">
         <div class="concept-layout">
           <section aria-labelledby="hero-title">
@@ -59,7 +83,7 @@
               Please enjoy the silence before the chaos.
             </h1>
             <p class="concept-desc" data-i18n="heroDesc">
-              Step into a calm, quiet room where peace feels permanent—until sudden, unfiltered noise shatters the stillness at unpredictable moments. Enter at your own risk; once inside, the volume stays open.
+              Step into a calm, quiet room where peace feels permanent—until sudden, unfiltered noise shatters the stillness at unpredictable moments. Enter at your own risk.
             </p>
 
             <div class="actions-row">
@@ -99,11 +123,7 @@
           </aside>
         </div>
       </main>
-
-      <aside class="ad-slot ad-slot-rail" data-ad-slot="right" aria-label="Advertisement"></aside>
     </div>
-
-    <div class="ad-slot ad-slot-bottom" data-ad-slot="bottom" aria-label="Advertisement"></div>
 
     <footer class="site-footer">
       <div class="container footer-grid">
@@ -131,7 +151,7 @@
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.6.6 0 0 1-.8.2c-2.3-1.4-5.2-1.7-8.6-.9a.6.6 0 0 1-.3-1.2c3.8-.9 7-.5 9.5 1 .3.2.4.6.2.9Zm1.2-2.7a.8.8 0 0 1-1 .3c-2.6-1.6-6.6-2.1-9.7-1.1a.8.8 0 1 1-.5-1.5c3.6-1.1 8-.6 11 1.3.3.2.4.7.2 1Zm.1-2.8c-3.1-1.9-8.3-2-11.3-1.1a.9.9 0 0 1-.5-1.7c3.5-1.1 9.2-.9 12.8 1.3a.9.9 0 0 1-1 1.5Z"/></svg>
             </a>
             <a class="social-icon-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest" target="_blank" rel="noopener noreferrer" title="Releases" aria-label="Releases">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l4 4 4-4M12 8v8"/></svg>
             </a>
             <a class="social-icon-link" href="mailto:pinou007.pro@gmail.com" title="Email" aria-label="Email">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -172,25 +192,32 @@
             <option value="pt">Português</option>
             <option value="nl">Nederlands</option>
             <option value="pl">Polski</option>
+            <option value="ru">Русский</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="ar">العربية</option>
           </select>
         </div>
       </div>
     </footer>
 
-    <!-- Start Confirmation Modal (Cookies + Loud Audio + Legal Notice) -->
+    <!-- Start Confirmation Modal (Warning + Terms Checkbox) -->
     <dialog id="start-confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
       <h2 id="confirm-title" data-i18n="confirmTitle">Before entering the silence</h2>
       <p data-i18n="confirmCookies">
-        This site uses strictly functional local browser storage (cookies/localStorage) to remember your theme, language, and sound intensity preferences.
+        Warning: This website may play sudden, loud, and surprising sound effects without prior notice, trigger screen shake animations, and vibrate mobile devices.
       </p>
       <p data-i18n="confirmLoud">
-        Warning: Sudden loud sound effects and screen/device vibrations will trigger unpredictably without mute or pause controls. Protect your hearing and speaker volume.
+        By continuing, you accept strictly functional local storage (cookies/localStorage) used solely to store your theme, language, and volume level.
       </p>
-      <p data-i18n="confirmSoul">
-        By continuing, you also acknowledge our Legal Notice (including the humorous 5-year soul lease and the mandatory consent of a companion named Georges).
-      </p>
+      <label class="confirm-check-row" for="confirm-checkbox">
+        <input id="confirm-checkbox" type="checkbox" />
+        <span data-i18n="confirmCheckbox">
+          I accept the Terms of Use, Cookies, Loud Sound Warning, 5-year soul lease, Georges consent requirement, and classroom detention disclaimer.
+        </span>
+      </label>
       <div class="dialog-actions">
-        <button id="confirm-accept-btn" class="btn btn-primary" type="button" data-i18n="confirmAccept">
+        <button id="confirm-accept-btn" class="btn btn-primary" type="button" disabled data-i18n="confirmAccept">
           Accept &amp; Start
         </button>
         <button id="confirm-cancel-btn" class="btn btn-secondary" type="button" data-i18n="confirmCancel">
@@ -199,7 +226,7 @@
       </div>
     </dialog>
 
-    <!-- Instant Fullscreen Live Stage (No clock; curve + loaded filename + intensity) -->
+    <!-- Instant Fullscreen Live Stage -->
     <div id="live-stage" class="live-stage is-hidden" role="region" aria-label="Live stage">
       <div class="live-topbar">
         <button id="live-back-btn" class="back-btn" type="button">
@@ -207,20 +234,35 @@
           <span data-i18n="btnBack">Back</span>
         </button>
 
-        <div class="live-controls-bar">
-          <label class="intensity-control" for="intensity-range">
-            <span data-i18n="intensityLabel">Intensity</span>
-            <input id="intensity-range" type="range" min="20" max="200" step="5" value="100" />
-            <span id="intensity-value" class="intensity-val">100%</span>
-          </label>
-        </div>
+        <button id="live-fs-btn" class="back-btn" type="button">
+          <span data-fs-label data-i18n="btnFullscreenExit">Exit Fullscreen</span>
+        </button>
       </div>
+
+      <aside class="ad-slot live-ad-corner" data-ad-slot="live-corner" aria-label="Advertisement"></aside>
 
       <div class="live-center">
         <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
-        <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
-          Loaded: waiting for next chaos sound...
-        </p>
+
+        <div class="loaded-row">
+          <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
+            Loaded: waiting for next chaos sound...
+          </p>
+
+          <div id="volume-wrap" class="volume-wrap">
+            <button id="volume-btn" class="volume-btn" type="button" aria-label="Volume">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </button>
+            <div class="volume-popover">
+              <input id="volume-range" type="range" min="0" max="100" step="1" value="100" aria-label="Volume percentage" />
+              <span id="volume-value" class="volume-val">100%</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </body>

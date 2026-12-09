@@ -1,0 +1,34 @@
+{
+  "minIntervalMs": 5000,
+  "maxIntervalMs": 60000,
+  "ads": [
+    {
+      "id": "desktop-app",
+      "tag": "SPONSORED",
+      "title": "Please Enjoy The Silence Before The Chaos — Desktop App",
+      "text": "Keep the chaos running silently in your Windows tray.",
+      "href": "download.html"
+    },
+    {
+      "id": "discord-bot",
+      "tag": "COMING SOON",
+      "title": "Chaos Discord Bot",
+      "text": "Surprise your voice channels soon.",
+      "href": "download.html"
+    },
+    {
+      "id": "suggest-sound",
+      "tag": "COMMUNITY",
+      "title": "Got a funnier sound?",
+      "text": "Submit your worst audio clip or detention slip on GitHub.",
+      "href": "report.html"
+    },
+    {
+      "id": "pinou-web",
+      "tag": "CREATOR",
+      "title": "Explore Pinou007 Projects",
+      "text": "More open-source tools, games, and experiments.",
+      "href": "https://www.pinou007.fr/"
+    }
+  ]
+}

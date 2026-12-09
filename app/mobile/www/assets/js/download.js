@@ -1,10 +1,10 @@
 /**
  * Download Page Controller (`download.html`)
- * Detects visitor OS (Windows / Android / Linux) and promotes the matching platform
- * as the primary full-width featured card.
+ * Promotes visitor's detected OS and initializes rotating ad slots.
  */
 
 import './ui-shell.js';
+import { initAdSlots } from './ads.js';
 
 function detectPlatform() {
   const ua = (navigator.userAgent || '').toLowerCase();
@@ -26,3 +26,5 @@ if (grid) {
     grid.prepend(featured);
   }
 }
+
+initAdSlots(document);

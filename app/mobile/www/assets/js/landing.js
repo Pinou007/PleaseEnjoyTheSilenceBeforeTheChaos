@@ -1,17 +1,17 @@
 /**
  * Landing Page & Instant Fullscreen Live Controller (`index.html`)
- * - Clicking Start opens the Cookies & Loud Sound Confirmation Dialog.
- * - Clicking Accept & Start enters browser Fullscreen immediately, unlocks audio,
- *   pushes `live.html`, and renders the minimal curve + loaded filename (no clock).
  */
 
 import './ui-shell.js';
 import { t } from './i18n.js';
 import { estimateServerClockOffsetMs, getLiveScheduleSnapshot } from './time-sync.js';
 import { ChaosAudioEngine } from './audio-engine.js';
+import { initAdSlots } from './ads.js';
 
 const connectBtn = document.getElementById('connect-btn');
+const navStartBtn = document.getElementById('nav-start-btn');
 const confirmDialog = document.getElementById('start-confirm-dialog');
+const confirmCheckbox = document.getElementById('confirm-checkbox');
 const confirmAcceptBtn = document.getElementById('confirm-accept-btn');
 const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
 
@@ -19,8 +19,12 @@ const liveStage = document.getElementById('live-stage');
 const liveCurveEl = document.getElementById('live-curve');
 const loadedFileEl = document.getElementById('live-loaded-file');
 const liveBackBtn = document.getElementById('live-back-btn');
-const intensityInput = document.getElementById('intensity-range');
-const intensityValEl = document.getElementById('intensity-value');
+const liveFsBtn = document.getElementById('live-fs-btn');
+
+const volumeWrap = document.getElementById('volume-wrap');
+const volumeBtn = document.getElementById('volume-btn');
+const volumeRange = document.getElementById('volume-range');
+const volumeValEl = document.getElementById('volume-value');
 
 const audioEngine = new ChaosAudioEngine();
 const waveBins = new Uint8Array(64);
@@ -30,6 +34,7 @@ const state = {
   clockOffsetMs: 0,
   isLive: false,
   lastLoadedLabel: '',
+  adsInitialized: false,
 };
 
 function parseUrlsTxt(text) {
@@ -147,10 +152,18 @@ function triggerShake() {
   window.setTimeout(() => liveStage.classList.remove('is-shaking'), 520);
 }
 
-function syncIntensityUI() {
-  const pct = Math.round(audioEngine.intensity * 100);
-  if (intensityInput) intensityInput.value = String(pct);
-  if (intensityValEl) intensityValEl.textContent = `${pct}%`;
+function syncVolumeUI() {
+  const pct = Math.round(audioEngine.volume * 100);
+  if (volumeRange) volumeRange.value = String(pct);
+  if (volumeValEl) volumeValEl.textContent = `${pct}%`;
+}
+
+function updateFullscreenBtnLabel() {
+  if (!liveFsBtn) return;
+  const label = liveFsBtn.querySelector('[data-fs-label]');
+  if (label) {
+    label.textContent = document.fullscreenElement ? t('btnFullscreenExit') : t('btnFullscreenEnter');
+  }
 }
 
 function renderLoop() {
@@ -181,7 +194,16 @@ function renderLoop() {
   window.requestAnimationFrame(renderLoop);
 }
 
+function openStartConfirm() {
+  if (confirmCheckbox) confirmCheckbox.checked = false;
+  if (confirmAcceptBtn) confirmAcceptBtn.disabled = true;
+  if (confirmDialog && typeof confirmDialog.showModal === 'function') {
+    confirmDialog.showModal();
+  }
+}
+
 function startConfirmedLive() {
+  if (confirmCheckbox && !confirmCheckbox.checked) return;
   try {
     window.localStorage.setItem('chaos_consent_accepted', '1');
   } catch {
@@ -199,7 +221,14 @@ function startConfirmedLive() {
   }
 
   state.isLive = true;
-  if (liveStage) liveStage.classList.remove('is-hidden');
+  if (liveStage) {
+    liveStage.classList.remove('is-hidden');
+    if (!state.adsInitialized) {
+      state.adsInitialized = true;
+      initAdSlots(liveStage);
+    }
+  }
+  updateFullscreenBtnLabel();
   if (window.location.pathname !== '/live.html') {
     window.history.pushState({ live: true }, '', 'live.html');
   }
@@ -213,36 +242,65 @@ function exitLive() {
 }
 
 async function init() {
-  syncIntensityUI();
+  syncVolumeUI();
 
-  intensityInput?.addEventListener('input', (e) => {
-    const next = Number(e.target.value) / 100;
-    audioEngine.setIntensity(next);
-    syncIntensityUI();
+  volumeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    volumeWrap?.classList.toggle('is-open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (volumeWrap && !volumeWrap.contains(e.target)) {
+      volumeWrap.classList.remove('is-open');
+    }
+  });
+
+  volumeRange?.addEventListener('input', (e) => {
+    audioEngine.setVolume(Number(e.target.value) / 100);
+    syncVolumeUI();
   });
 
   connectBtn?.addEventListener('click', () => {
     connectBtn.classList.add('is-connecting');
     window.setTimeout(() => {
       connectBtn.classList.remove('is-connecting');
-      if (confirmDialog && typeof confirmDialog.showModal === 'function') {
-        confirmDialog.showModal();
-      } else {
-        startConfirmedLive();
-      }
+      openStartConfirm();
     }, 120);
+  });
+
+  navStartBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openStartConfirm();
+  });
+
+  confirmCheckbox?.addEventListener('change', () => {
+    if (confirmAcceptBtn) confirmAcceptBtn.disabled = !confirmCheckbox.checked;
   });
 
   confirmAcceptBtn?.addEventListener('click', startConfirmedLive);
   confirmCancelBtn?.addEventListener('click', () => confirmDialog?.close());
 
   liveBackBtn?.addEventListener('click', exitLive);
+  liveFsBtn?.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenBtnLabel);
+
   window.addEventListener('popstate', () => {
     if (state.isLive) exitLive();
   });
 
   const [, offset] = await Promise.all([loadSoundPool(), estimateServerClockOffsetMs()]);
   state.clockOffsetMs = offset;
+
+  if (new URLSearchParams(window.location.search).get('start') === '1') {
+    openStartConfirm();
+  }
+
   window.requestAnimationFrame(renderLoop);
 }
 

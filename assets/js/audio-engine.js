@@ -1,12 +1,8 @@
 /**
- * Hybrid Unmutable Audio Engine with Intensity Control & Vibration
- *
- * - Supports adjustable sound intensity (0.2x to 2.0x boost) while staying unmutable.
- * - Triggers hardware mobile vibration (`navigator.vibrate`) + screen shake callback on chaos strikes.
- * - Pre-decodes same-origin `song/*.mp3` + falls back to HTMLAudioElement for external URLs.
+ * Hybrid Audio Engine with Smooth 0%–100% Volume Control & Physical Vibration
  */
 
-const INTENSITY_KEY = 'chaos_intensity';
+const VOLUME_KEY = 'chaos_volume';
 
 function createSilentWavDataUri() {
   const sampleRate = 8000;
@@ -37,10 +33,13 @@ function createSilentWavDataUri() {
   return `data:audio/wav;base64,${btoa(bin)}`;
 }
 
-export function getSavedIntensity() {
+export function getSavedVolume() {
   try {
-    const val = Number(window.localStorage.getItem(INTENSITY_KEY));
-    if (Number.isFinite(val) && val >= 0.2 && val <= 2.0) return val;
+    const raw = window.localStorage.getItem(VOLUME_KEY);
+    if (raw !== null) {
+      const val = Number(raw);
+      if (Number.isFinite(val) && val >= 0 && val <= 1) return val;
+    }
   } catch {
     // Ignore storage error
   }
@@ -60,27 +59,28 @@ export class ChaosAudioEngine {
     this.playedIds = new Set();
     this.unlocked = false;
     this.isPlayingHtmlFallback = false;
-    this.intensity = getSavedIntensity();
+    this.volume = getSavedVolume();
     this.onUnlockChange = null;
     this.onChaosStrike = null;
     this.silentWav = createSilentWavDataUri();
   }
 
-  setIntensity(value) {
-    const clamped = Math.min(2.0, Math.max(0.2, Number(value) || 1.0));
-    this.intensity = clamped;
+  setVolume(value) {
+    const clamped = Math.min(1.0, Math.max(0.0, Number(value)));
+    const safe = Number.isFinite(clamped) ? clamped : 1.0;
+    this.volume = safe;
     try {
-      window.localStorage.setItem(INTENSITY_KEY, String(clamped));
+      window.localStorage.setItem(VOLUME_KEY, String(safe));
     } catch {
       // Ignore storage error
     }
-    if (this.gain) {
-      this.gain.gain.value = clamped;
+    if (this.gain && this.ctx) {
+      this.gain.gain.setTargetAtTime(safe, this.ctx.currentTime, 0.015);
     }
     if (this.player) {
-      this.player.volume = Math.min(1.0, clamped);
+      this.player.volume = safe;
     }
-    return clamped;
+    return safe;
   }
 
   init() {
@@ -92,7 +92,7 @@ export class ChaosAudioEngine {
       this.compressor.ratio.value = 8;
 
       this.gain = this.ctx.createGain();
-      this.gain.gain.value = this.intensity;
+      this.gain.gain.value = this.volume;
 
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 128;
@@ -105,7 +105,7 @@ export class ChaosAudioEngine {
 
     if (!this.player) {
       this.player = new Audio(this.silentWav);
-      this.player.volume = Math.min(1.0, this.intensity);
+      this.player.volume = this.volume;
       this.player.muted = false;
       this.player.setAttribute('playsinline', '');
       this.player.addEventListener('ended', () => {
@@ -113,10 +113,6 @@ export class ChaosAudioEngine {
       });
       this.player.addEventListener('pause', () => {
         if (this.isPlayingHtmlFallback) this.player.play().catch(() => {});
-      });
-      this.player.addEventListener('volumechange', () => {
-        if (this.player.muted) this.player.muted = false;
-        if (this.player.volume < 0.2) this.player.volume = Math.min(1.0, this.intensity);
       });
     }
 
@@ -128,10 +124,6 @@ export class ChaosAudioEngine {
       this.keepalive.setAttribute('playsinline', '');
       this.keepalive.addEventListener('pause', () => {
         if (this.unlocked) this.keepalive.play().catch(() => {});
-      });
-      this.keepalive.addEventListener('volumechange', () => {
-        if (this.keepalive.muted) this.keepalive.muted = false;
-        if (this.keepalive.volume < 1.0) this.keepalive.volume = 1.0;
       });
     }
 
@@ -192,19 +184,12 @@ export class ChaosAudioEngine {
     if (this._guardStarted) return;
     this._guardStarted = true;
     window.setInterval(() => {
-      if (this.gain && this.gain.gain.value !== this.intensity) {
-        this.gain.gain.value = this.intensity;
-      }
       if (this.ctx && this.ctx.state === 'running' && !this.unlocked) {
         this.unlocked = true;
         if (typeof this.onUnlockChange === 'function') this.onUnlockChange(true);
       }
-      if (this.keepalive) {
-        if (this.keepalive.muted) this.keepalive.muted = false;
-        if (this.keepalive.volume < 1) this.keepalive.volume = 1.0;
-        if (this.unlocked && this.keepalive.paused) {
-          this.keepalive.play().catch(() => {});
-        }
+      if (this.keepalive && this.unlocked && this.keepalive.paused) {
+        this.keepalive.play().catch(() => {});
       }
     }, 500);
   }
@@ -293,7 +278,7 @@ export class ChaosAudioEngine {
         this.isPlayingHtmlFallback = true;
         this.player.src = event.sound.url;
         this.player.muted = false;
-        this.player.volume = Math.min(1.0, this.intensity);
+        this.player.volume = this.volume;
         if (offsetSec > 0.15) {
           this.player.addEventListener(
             'loadedmetadata',

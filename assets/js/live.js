@@ -1,14 +1,15 @@
 /**
  * Dedicated Live Page (`live.html`)
- * - Shows ONLY the minimal live curve + loaded sound filename (no UTC clock).
- * - Inside native desktop/mobile app wrappers, hides the Back button and enables Settings access.
- * - Supports intensity adjustment (20%–200%), screen shake, and phone vibration.
+ * - Shows ONLY the minimal live curve + loaded sound filename + smooth 0%–100% volume popover.
+ * - Inside Electron / Android app wrappers, hides Back button and opens In-Window Settings panel.
+ * - Includes rotating corner/rail ads, fullscreen toggle, screen shake, and phone vibration.
  */
 
 import { initThemeControl, getStoredThemePreference, updateThemeButtonLabel } from './theme.js';
-import { initLanguageSelector, t } from './i18n.js';
+import { initLanguageSelector, applyLanguage, t } from './i18n.js';
 import { estimateServerClockOffsetMs, getLiveScheduleSnapshot } from './time-sync.js';
 import { ChaosAudioEngine } from './audio-engine.js';
+import { initAdSlots } from './ads.js';
 
 initLanguageSelector(() => updateThemeButtonLabel(getStoredThemePreference()));
 initThemeControl();
@@ -27,21 +28,86 @@ const isNativeApp = Boolean(
 );
 
 const backBtn = document.getElementById('live-back-btn');
+const fsBtn = document.getElementById('live-fs-btn');
 const settingsBtn = document.getElementById('app-settings-btn');
+const settingsPanel = document.getElementById('app-settings-panel');
+const settingsCloseBtn = document.getElementById('app-settings-close');
+const optLogin = document.getElementById('opt-login');
+const optBg = document.getElementById('opt-bg');
+const optAudio = document.getElementById('opt-audio');
+const appLangSelect = document.getElementById('app-lang-select');
+
 const liveCurveEl = document.getElementById('live-curve');
 const loadedFileEl = document.getElementById('live-loaded-file');
 const unlockHintEl = document.getElementById('live-unlock-hint');
-const intensityInput = document.getElementById('intensity-range');
-const intensityValEl = document.getElementById('intensity-value');
+
+const volumeWrap = document.getElementById('volume-wrap');
+const volumeBtn = document.getElementById('volume-btn');
+const volumeRange = document.getElementById('volume-range');
+const volumeValEl = document.getElementById('volume-value');
 
 if (isNativeApp && backBtn) {
   backBtn.classList.add('is-hidden');
 }
 
-if (window.chaosCompanion?.isDesktopApp && settingsBtn) {
+function updateFullscreenLabel() {
+  if (!fsBtn) return;
+  const label = fsBtn.querySelector('[data-fs-label]');
+  if (label) {
+    label.textContent = document.fullscreenElement ? t('btnFullscreenExit') : t('btnFullscreenEnter');
+  }
+}
+
+async function initInWindowSettings() {
+  if (!window.chaosCompanion?.isDesktopApp || !settingsBtn || !settingsPanel) return;
   settingsBtn.classList.remove('is-hidden');
-  settingsBtn.addEventListener('click', () => {
-    window.chaosCompanion.openSettings?.();
+
+  const loadIntoUI = async () => {
+    const s = await window.chaosCompanion.getSettings();
+    if (optLogin) optLogin.checked = Boolean(s.startAtLogin);
+    if (optBg) optBg.checked = Boolean(s.startInBackground);
+    if (optAudio) optAudio.checked = Boolean(s.backgroundAudioEnabled);
+    if (appLangSelect) appLangSelect.value = document.documentElement.lang || 'en';
+  };
+
+  const saveFromUI = async () => {
+    await window.chaosCompanion.updateSettings({
+      startAtLogin: Boolean(optLogin?.checked),
+      startInBackground: Boolean(optBg?.checked),
+      backgroundAudioEnabled: Boolean(optAudio?.checked),
+      volume: audioEngine.volume,
+    });
+  };
+
+  settingsBtn.addEventListener('click', async () => {
+    await loadIntoUI();
+    settingsPanel.classList.remove('is-hidden');
+  });
+
+  settingsCloseBtn?.addEventListener('click', () => {
+    settingsPanel.classList.add('is-hidden');
+  });
+
+  settingsPanel.addEventListener('click', (e) => {
+    if (e.target === settingsPanel) settingsPanel.classList.add('is-hidden');
+  });
+
+  optLogin?.addEventListener('change', saveFromUI);
+  optBg?.addEventListener('change', saveFromUI);
+  optAudio?.addEventListener('change', saveFromUI);
+  appLangSelect?.addEventListener('change', (e) => {
+    applyLanguage(e.target.value);
+    updateFullscreenLabel();
+  });
+
+  window.chaosCompanion.onOpenSettings?.(async () => {
+    await loadIntoUI();
+    settingsPanel.classList.remove('is-hidden');
+  });
+
+  window.chaosCompanion.onVolumeChange?.((val) => {
+    audioEngine.setVolume(val);
+    syncVolumeUI();
   });
 }
 
@@ -83,7 +149,7 @@ async function loadSoundPool() {
       for (const s of manifest.sounds || []) merged.set(s.key || s.url, s);
     }
   } catch {
-    // Fallback to sounds-urls.txt
+    // Fallback
   }
 
   try {
@@ -160,10 +226,10 @@ function triggerShake() {
   window.setTimeout(() => document.body.classList.remove('is-shaking'), 520);
 }
 
-function syncIntensityUI() {
-  const pct = Math.round(audioEngine.intensity * 100);
-  if (intensityInput) intensityInput.value = String(pct);
-  if (intensityValEl) intensityValEl.textContent = `${pct}%`;
+function syncVolumeUI() {
+  const pct = Math.round(audioEngine.volume * 100);
+  if (volumeRange) volumeRange.value = String(pct);
+  if (volumeValEl) volumeValEl.textContent = `${pct}%`;
 }
 
 function updateUnlockHint() {
@@ -202,29 +268,48 @@ async function init() {
   if (window.chaosCompanion?.getSettings) {
     try {
       const s = await window.chaosCompanion.getSettings();
-      if (s && typeof s.intensity === 'number') {
-        audioEngine.setIntensity(s.intensity);
-      }
+      if (s && typeof s.volume === 'number') audioEngine.setVolume(s.volume);
     } catch {
       // Ignore bridge error
     }
-    window.chaosCompanion.onIntensityChange?.((val) => {
-      audioEngine.setIntensity(val);
-      syncIntensityUI();
-    });
   }
 
-  syncIntensityUI();
-  intensityInput?.addEventListener('input', (e) => {
-    const next = audioEngine.setIntensity(Number(e.target.value) / 100);
-    syncIntensityUI();
-    window.chaosCompanion?.updateSettings?.({ intensity: next });
+  syncVolumeUI();
+  volumeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    volumeWrap?.classList.toggle('is-open');
   });
+  document.addEventListener('click', (e) => {
+    if (volumeWrap && !volumeWrap.contains(e.target)) {
+      volumeWrap.classList.remove('is-open');
+    }
+  });
+  volumeRange?.addEventListener('input', (e) => {
+    const next = audioEngine.setVolume(Number(e.target.value) / 100);
+    syncVolumeUI();
+    window.chaosCompanion?.updateSettings?.({ volume: next });
+  });
+
+  fsBtn?.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenLabel);
+  updateFullscreenLabel();
+
+  await initInWindowSettings();
 
   audioEngine.onUnlockChange = updateUnlockHint;
   audioEngine.onChaosStrike = triggerShake;
   audioEngine.init();
   updateUnlockHint();
+
+  if (!isNativeApp) {
+    initAdSlots(document);
+  }
 
   const [, offset] = await Promise.all([loadSoundPool(), estimateServerClockOffsetMs()]);
   state.clockOffsetMs = offset;

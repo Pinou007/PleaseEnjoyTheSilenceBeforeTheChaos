@@ -1,12 +1,5 @@
 /**
- * Electron Desktop Application (v1.2.0 — Single Installer)
- *
- * - Always opens directly on `live.html` (no Back or Download buttons inside the app).
- * - Built-in Settings (`settings.html`) & Tray controls for:
- *   - Start at Windows Login
- *   - Background Mode (Start Hidden in System Tray)
- *   - Background Audio Active toggle
- *   - Sound Intensity (20%–200%)
+ * Electron Desktop Application (v1.3.0 — Full Name, Single Installer, In-Window Settings)
  */
 
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage } = require('electron');
@@ -45,7 +38,6 @@ app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 
 let mainWindow = null;
-let settingsWindow = null;
 let tray = null;
 let isQuitting = false;
 let localServer = null;
@@ -61,7 +53,7 @@ function loadSettings() {
     startAtLogin: false,
     startInBackground: false,
     backgroundAudioEnabled: true,
-    intensity: 1.0,
+    volume: 1.0,
   };
   try {
     const raw = fs.readFileSync(getSettingsPath(), 'utf8');
@@ -73,8 +65,8 @@ function loadSettings() {
 
 function saveSettings(next) {
   currentSettings = { ...currentSettings, ...next };
-  if (typeof currentSettings.intensity === 'number') {
-    currentSettings.intensity = Math.min(2.0, Math.max(0.2, currentSettings.intensity));
+  if (typeof currentSettings.volume === 'number') {
+    currentSettings.volume = Math.min(1.0, Math.max(0.0, currentSettings.volume));
   }
 
   try {
@@ -95,8 +87,8 @@ function saveSettings(next) {
   }
 
   applyAudioToggleToWindow();
-  if (mainWindow && !mainWindow.isDestroyed() && typeof next.intensity === 'number') {
-    mainWindow.webContents.send('chaos:intensity-changed', currentSettings.intensity);
+  if (mainWindow && !mainWindow.isDestroyed() && typeof next.volume === 'number') {
+    mainWindow.webContents.send('chaos:volume-changed', currentSettings.volume);
   }
   refreshTrayMenu();
   return currentSettings;
@@ -191,37 +183,16 @@ async function createMainWindow() {
   });
 }
 
-function openSettingsWindow() {
-  if (settingsWindow && !settingsWindow.isDestroyed()) {
-    settingsWindow.show();
-    settingsWindow.focus();
-    return;
-  }
-
-  settingsWindow = new BrowserWindow({
-    width: 490,
-    height: 470,
-    resizable: false,
-    minimizable: false,
-    maximizable: false,
-    title: 'Settings — Please enjoy the silence before the chaos',
-    icon: loadAppIcon(),
-    backgroundColor: '#09090b',
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
-
-  settingsWindow.loadFile(path.join(__dirname, 'settings.html'));
+function openSettingsInWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.show();
+  mainWindow.focus();
+  mainWindow.webContents.send('chaos:open-settings');
 }
 
 function refreshTrayMenu() {
   if (!tray) return;
-  const pct = Math.round((currentSettings.intensity ?? 1.0) * 100);
+  const pct = Math.round((currentSettings.volume ?? 1.0) * 100);
   const menu = Menu.buildFromTemplate([
     {
       label: 'Open Live View',
@@ -233,8 +204,8 @@ function refreshTrayMenu() {
       },
     },
     {
-      label: 'Settings...',
-      click: openSettingsWindow,
+      label: 'Settings',
+      click: openSettingsInWindow,
     },
     { type: 'separator' },
     {
@@ -256,12 +227,12 @@ function refreshTrayMenu() {
       click: (item) => saveSettings({ backgroundAudioEnabled: item.checked }),
     },
     {
-      label: `Sound Intensity (${pct}%)`,
+      label: `Volume (${pct}%)`,
       submenu: [
-        { label: '50% (Quiet)', type: 'radio', checked: pct <= 60, click: () => saveSettings({ intensity: 0.5 }) },
-        { label: '100% (Normal)', type: 'radio', checked: pct > 60 && pct <= 125, click: () => saveSettings({ intensity: 1.0 }) },
-        { label: '150% (Loud)', type: 'radio', checked: pct > 125 && pct <= 175, click: () => saveSettings({ intensity: 1.5 }) },
-        { label: '200% (Maximum Chaos)', type: 'radio', checked: pct > 175, click: () => saveSettings({ intensity: 2.0 }) },
+        { label: '0%', type: 'radio', checked: pct === 0, click: () => saveSettings({ volume: 0.0 }) },
+        { label: '25%', type: 'radio', checked: pct > 0 && pct <= 35, click: () => saveSettings({ volume: 0.25 }) },
+        { label: '50%', type: 'radio', checked: pct > 35 && pct <= 65, click: () => saveSettings({ volume: 0.5 }) },
+        { label: '100%', type: 'radio', checked: pct > 65, click: () => saveSettings({ volume: 1.0 }) },
       ],
     },
     { type: 'separator' },
@@ -296,13 +267,6 @@ function createTray() {
 function setupIpc() {
   ipcMain.handle('chaos:get-settings', () => currentSettings);
   ipcMain.handle('chaos:update-settings', (_event, patch) => saveSettings(patch || {}));
-  ipcMain.on('chaos:open-settings', openSettingsWindow);
-  ipcMain.on('chaos:open-live', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.show();
-      mainWindow.focus();
-    }
-  });
   ipcMain.on('chaos:hide-to-tray', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide();
   });
