@@ -1,10 +1,12 @@
 /**
- * Electron Desktop & Background Tray Application (v1.1.0)
+ * Electron Desktop Application (v1.2.0 — Single Installer)
  *
- * - Boots reliably on a local embedded static server (never crashes on DNS/TLS errors).
- * - Supports both Standard Desktop mode and Background Startup mode (`--background` or *Background*.exe).
- * - Persists user settings (`startAtLogin`, `startInBackground`, `backgroundAudioEnabled`) in userData/settings.json.
- * - Exposes System Tray menu (`▲` taskbar icon) + native Settings window.
+ * - Always opens directly on `live.html` (no Back or Download buttons inside the app).
+ * - Built-in Settings (`settings.html`) & Tray controls for:
+ *   - Start at Windows Login
+ *   - Background Mode (Start Hidden in System Tray)
+ *   - Background Audio Active toggle
+ *   - Sound Intensity (20%–200%)
  */
 
 const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage } = require('electron');
@@ -14,7 +16,7 @@ const path = require('node:path');
 
 const BUNDLED_WEB = path.join(__dirname, 'web');
 const DEV_ROOT = path.resolve(__dirname, '..', '..');
-const WEB_ROOT = fs.existsSync(path.join(BUNDLED_WEB, 'index.html')) ? BUNDLED_WEB : DEV_ROOT;
+const WEB_ROOT = fs.existsSync(path.join(BUNDLED_WEB, 'live.html')) ? BUNDLED_WEB : DEV_ROOT;
 
 const PNG_ICON = path.join(WEB_ROOT, 'assets', 'icons', 'icon-192.png');
 const ICO_ICON = path.join(WEB_ROOT, 'assets', 'icons', 'icon.ico');
@@ -48,22 +50,18 @@ let tray = null;
 let isQuitting = false;
 let localServer = null;
 let localBaseUrl = null;
-
-function isBackgroundFlavorExe() {
-  const exeName = path.basename(process.execPath).toLowerCase();
-  return exeName.includes('background') || process.argv.includes('--background');
-}
+let currentSettings = null;
 
 function getSettingsPath() {
   return path.join(app.getPath('userData'), 'settings.json');
 }
 
 function loadSettings() {
-  const bgDefault = isBackgroundFlavorExe();
   const defaults = {
     startAtLogin: false,
-    startInBackground: bgDefault,
+    startInBackground: false,
     backgroundAudioEnabled: true,
+    intensity: 1.0,
   };
   try {
     const raw = fs.readFileSync(getSettingsPath(), 'utf8');
@@ -73,10 +71,12 @@ function loadSettings() {
   }
 }
 
-let currentSettings = null;
-
 function saveSettings(next) {
   currentSettings = { ...currentSettings, ...next };
+  if (typeof currentSettings.intensity === 'number') {
+    currentSettings.intensity = Math.min(2.0, Math.max(0.2, currentSettings.intensity));
+  }
+
   try {
     fs.mkdirSync(app.getPath('userData'), { recursive: true });
     fs.writeFileSync(getSettingsPath(), JSON.stringify(currentSettings, null, 2), 'utf8');
@@ -85,15 +85,19 @@ function saveSettings(next) {
   }
 
   try {
+    const loginArgs = currentSettings.startInBackground ? ['--background'] : [];
     app.setLoginItemSettings({
       openAtLogin: Boolean(currentSettings.startAtLogin),
-      args: ['--background'],
+      args: loginArgs,
     });
   } catch {
-    // Ignore login item errors in unpackaged/unsupported environments
+    // Ignore unsupported platform errors
   }
 
   applyAudioToggleToWindow();
+  if (mainWindow && !mainWindow.isDestroyed() && typeof next.intensity === 'number') {
+    mainWindow.webContents.send('chaos:intensity-changed', currentSettings.intensity);
+  }
   refreshTrayMenu();
   return currentSettings;
 }
@@ -104,14 +108,14 @@ function loadAppIcon() {
     const img = nativeImage.createFromPath(chosen);
     if (!img.isEmpty()) return img;
   } catch {
-    // Fallback empty icon if missing
+    // Fallback empty icon
   }
   return nativeImage.createEmpty();
 }
 
 function resolveSafeStaticPath(requestPath) {
   const cleanUrl = decodeURIComponent((requestPath || '/').split('?')[0]);
-  const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const rel = cleanUrl === '/' ? 'live.html' : cleanUrl.replace(/^\/+/, '');
   const target = path.resolve(WEB_ROOT, rel);
   if (target !== WEB_ROOT && !target.startsWith(WEB_ROOT + path.sep)) return null;
   return target;
@@ -122,13 +126,8 @@ function startLocalServer() {
     const server = http.createServer((req, res) => {
       const target = resolveSafeStaticPath(req.url);
       if (!target || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
-        const fallback = path.join(WEB_ROOT, '404.html');
         res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-        if (fs.existsSync(fallback)) {
-          fs.createReadStream(fallback).pipe(res);
-        } else {
-          res.end('404');
-        }
+        res.end('404');
         return;
       }
       const ext = path.extname(target).toLowerCase();
@@ -153,19 +152,18 @@ function startLocalServer() {
 
 function applyAudioToggleToWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
-  const muted = !currentSettings.backgroundAudioEnabled;
-  mainWindow.webContents.setAudioMuted(muted);
+  mainWindow.webContents.setAudioMuted(!currentSettings.backgroundAudioEnabled);
 }
 
 async function createMainWindow() {
-  const startHidden = process.argv.includes('--background') || currentSettings.startInBackground;
+  const startHidden = process.argv.includes('--background') || Boolean(currentSettings.startInBackground);
   const icon = loadAppIcon();
 
   mainWindow = new BrowserWindow({
-    width: 1000,
-    height: 700,
+    width: 960,
+    height: 660,
     minWidth: 400,
-    minHeight: 480,
+    minHeight: 460,
     show: !startHidden,
     title: 'Please enjoy the silence before the chaos',
     icon,
@@ -182,8 +180,7 @@ async function createMainWindow() {
 
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
-  const targetPage = startHidden ? '/live.html' : '/index.html';
-  await mainWindow.loadURL(`${localBaseUrl}${targetPage}`);
+  await mainWindow.loadURL(`${localBaseUrl}/live.html`);
   applyAudioToggleToWindow();
 
   mainWindow.on('close', (event) => {
@@ -202,8 +199,8 @@ function openSettingsWindow() {
   }
 
   settingsWindow = new BrowserWindow({
-    width: 480,
-    height: 430,
+    width: 490,
+    height: 470,
     resizable: false,
     minimizable: false,
     maximizable: false,
@@ -224,21 +221,12 @@ function openSettingsWindow() {
 
 function refreshTrayMenu() {
   if (!tray) return;
+  const pct = Math.round((currentSettings.intensity ?? 1.0) * 100);
   const menu = Menu.buildFromTemplate([
     {
-      label: 'Open App Window',
+      label: 'Open Live View',
       click: () => {
         if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.show();
-          mainWindow.focus();
-        }
-      },
-    },
-    {
-      label: 'Open Live Stream',
-      click: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.loadURL(`${localBaseUrl}/live.html`).catch(() => {});
           mainWindow.show();
           mainWindow.focus();
         }
@@ -256,7 +244,7 @@ function refreshTrayMenu() {
       click: (item) => saveSettings({ startAtLogin: item.checked }),
     },
     {
-      label: 'Start Hidden in Background',
+      label: 'Background Mode (Start Hidden)',
       type: 'checkbox',
       checked: Boolean(currentSettings.startInBackground),
       click: (item) => saveSettings({ startInBackground: item.checked }),
@@ -266,6 +254,15 @@ function refreshTrayMenu() {
       type: 'checkbox',
       checked: Boolean(currentSettings.backgroundAudioEnabled),
       click: (item) => saveSettings({ backgroundAudioEnabled: item.checked }),
+    },
+    {
+      label: `Sound Intensity (${pct}%)`,
+      submenu: [
+        { label: '50% (Quiet)', type: 'radio', checked: pct <= 60, click: () => saveSettings({ intensity: 0.5 }) },
+        { label: '100% (Normal)', type: 'radio', checked: pct > 60 && pct <= 125, click: () => saveSettings({ intensity: 1.0 }) },
+        { label: '150% (Loud)', type: 'radio', checked: pct > 125 && pct <= 175, click: () => saveSettings({ intensity: 1.5 }) },
+        { label: '200% (Maximum Chaos)', type: 'radio', checked: pct > 175, click: () => saveSettings({ intensity: 2.0 }) },
+      ],
     },
     { type: 'separator' },
     {
@@ -299,9 +296,9 @@ function createTray() {
 function setupIpc() {
   ipcMain.handle('chaos:get-settings', () => currentSettings);
   ipcMain.handle('chaos:update-settings', (_event, patch) => saveSettings(patch || {}));
+  ipcMain.on('chaos:open-settings', openSettingsWindow);
   ipcMain.on('chaos:open-live', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.loadURL(`${localBaseUrl}/live.html`).catch(() => {});
       mainWindow.show();
       mainWindow.focus();
     }

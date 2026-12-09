@@ -1,10 +1,12 @@
 /**
- * Hybrid Unmutable Audio Engine (Web Audio + HTMLAudioElement Fallback)
+ * Hybrid Unmutable Audio Engine with Intensity Control & Vibration
  *
- * - Attempts immediate unlock on `live.html` load (succeeds automatically in Electron/Android).
- * - Automatically unlocks on first user gesture if Chrome suspends initial autoplay.
- * - Uses Web Audio for local `song/*.mp3` + HTMLAudioElement for external URLs in `sounds-urls.txt`.
+ * - Supports adjustable sound intensity (0.2x to 2.0x boost) while staying unmutable.
+ * - Triggers hardware mobile vibration (`navigator.vibrate`) + screen shake callback on chaos strikes.
+ * - Pre-decodes same-origin `song/*.mp3` + falls back to HTMLAudioElement for external URLs.
  */
+
+const INTENSITY_KEY = 'chaos_intensity';
 
 function createSilentWavDataUri() {
   const sampleRate = 8000;
@@ -35,9 +37,20 @@ function createSilentWavDataUri() {
   return `data:audio/wav;base64,${btoa(bin)}`;
 }
 
+export function getSavedIntensity() {
+  try {
+    const val = Number(window.localStorage.getItem(INTENSITY_KEY));
+    if (Number.isFinite(val) && val >= 0.2 && val <= 2.0) return val;
+  } catch {
+    // Ignore storage error
+  }
+  return 1.0;
+}
+
 export class ChaosAudioEngine {
   constructor() {
     this.ctx = null;
+    this.compressor = null;
     this.gain = null;
     this.analyser = null;
     this.player = null;
@@ -47,26 +60,52 @@ export class ChaosAudioEngine {
     this.playedIds = new Set();
     this.unlocked = false;
     this.isPlayingHtmlFallback = false;
+    this.intensity = getSavedIntensity();
     this.onUnlockChange = null;
+    this.onChaosStrike = null;
     this.silentWav = createSilentWavDataUri();
+  }
+
+  setIntensity(value) {
+    const clamped = Math.min(2.0, Math.max(0.2, Number(value) || 1.0));
+    this.intensity = clamped;
+    try {
+      window.localStorage.setItem(INTENSITY_KEY, String(clamped));
+    } catch {
+      // Ignore storage error
+    }
+    if (this.gain) {
+      this.gain.gain.value = clamped;
+    }
+    if (this.player) {
+      this.player.volume = Math.min(1.0, clamped);
+    }
+    return clamped;
   }
 
   init() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx && !this.ctx) {
       this.ctx = new AudioCtx({ latencyHint: 'interactive' });
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.value = -10;
+      this.compressor.ratio.value = 8;
+
       this.gain = this.ctx.createGain();
-      this.gain.gain.value = 1.0;
+      this.gain.gain.value = this.intensity;
+
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 128;
       this.analyser.smoothingTimeConstant = 0.78;
-      this.gain.connect(this.analyser);
+
+      this.gain.connect(this.compressor);
+      this.compressor.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
     }
 
     if (!this.player) {
       this.player = new Audio(this.silentWav);
-      this.player.volume = 1.0;
+      this.player.volume = Math.min(1.0, this.intensity);
       this.player.muted = false;
       this.player.setAttribute('playsinline', '');
       this.player.addEventListener('ended', () => {
@@ -77,7 +116,7 @@ export class ChaosAudioEngine {
       });
       this.player.addEventListener('volumechange', () => {
         if (this.player.muted) this.player.muted = false;
-        if (this.player.volume < 1.0) this.player.volume = 1.0;
+        if (this.player.volume < 0.2) this.player.volume = Math.min(1.0, this.intensity);
       });
     }
 
@@ -153,8 +192,8 @@ export class ChaosAudioEngine {
     if (this._guardStarted) return;
     this._guardStarted = true;
     window.setInterval(() => {
-      if (this.gain && this.gain.gain.value !== 1.0) {
-        this.gain.gain.value = 1.0;
+      if (this.gain && this.gain.gain.value !== this.intensity) {
+        this.gain.gain.value = this.intensity;
       }
       if (this.ctx && this.ctx.state === 'running' && !this.unlocked) {
         this.unlocked = true;
@@ -168,6 +207,19 @@ export class ChaosAudioEngine {
         }
       }
     }, 500);
+  }
+
+  #triggerPhysicalFeedback() {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate([120, 40, 200, 40, 240]);
+      } catch {
+        // Ignore blocked vibration
+      }
+    }
+    if (typeof this.onChaosStrike === 'function') {
+      this.onChaosStrike();
+    }
   }
 
   async preloadLocal(sounds) {
@@ -228,6 +280,7 @@ export class ChaosAudioEngine {
           src.buffer = buffer;
           src.connect(this.gain);
           src.start(0, offsetSec);
+          this.#triggerPhysicalFeedback();
           return;
         }
       } catch {
@@ -240,7 +293,7 @@ export class ChaosAudioEngine {
         this.isPlayingHtmlFallback = true;
         this.player.src = event.sound.url;
         this.player.muted = false;
-        this.player.volume = 1.0;
+        this.player.volume = Math.min(1.0, this.intensity);
         if (offsetSec > 0.15) {
           this.player.addEventListener(
             'loadedmetadata',
@@ -253,6 +306,7 @@ export class ChaosAudioEngine {
           );
         }
         await this.player.play();
+        this.#triggerPhysicalFeedback();
       } catch {
         this.isPlayingHtmlFallback = false;
       }

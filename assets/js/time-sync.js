@@ -1,16 +1,14 @@
 /**
  * Deterministic UTC Time-Sync Scheduler
  *
- * Divides UTC time into 60-second blocks (`BLOCK_DURATION_MS = 60_000`).
- * Within each minute, 3 to 5 chaos events fire at deterministic timestamps
- * spaced at least 11 seconds apart. Sound selection uses Rendezvous Hashing
- * keyed by `sound.key` (filename or URL) so everyone worldwide hears the
- * exact same sound at the exact same millisecond.
+ * Divides UTC time into 3-minute blocks (`BLOCK_DURATION_MS = 180_000`) with
+ * a guaranteed minimum 35-second silence gap between any two sounds (~50–85s
+ * average silence) so tension builds before sudden chaos strikes.
  */
 
-export const BLOCK_DURATION_MS = 60_000;
-const MIN_GAP_MS = 11_000;
-const EDGE_PADDING_MS = 2_000;
+export const BLOCK_DURATION_MS = 180_000;
+const MIN_GAP_MS = 35_000;
+const EDGE_PADDING_MS = 6_000;
 
 export function fnv1a32(str) {
   let hash = 0x811c9dc5;
@@ -41,7 +39,7 @@ export function pickSoundForSlot(blockIndex, eventIndex, sounds) {
   for (let i = 0; i < sounds.length; i++) {
     const s = sounds[i];
     const key = s.key || s.filename || s.url || String(i);
-    const score = fnv1a32(`chaos-slot-v2:${blockIndex}:${eventIndex}:${key}`);
+    const score = fnv1a32(`chaos-slot-v3:${blockIndex}:${eventIndex}:${key}`);
     if (score > bestScore) {
       bestScore = score;
       bestSound = s;
@@ -53,10 +51,10 @@ export function pickSoundForSlot(blockIndex, eventIndex, sounds) {
 export function getBlockSchedule(blockIndex, sounds) {
   if (!sounds || sounds.length === 0) return [];
   const blockStartMs = blockIndex * BLOCK_DURATION_MS;
-  const rng = mulberry32(fnv1a32(`chaos-minute-v2:${blockIndex}`));
+  const rng = mulberry32(fnv1a32(`chaos-window-v3:${blockIndex}`));
 
-  // 3 to 5 chaos triggers per minute (~12–20s average silence)
-  const targetCount = 3 + Math.floor(rng() * 3);
+  // 2 to 3 chaos triggers per 3-minute UTC window (~50–85s average silence)
+  const targetCount = 2 + Math.floor(rng() * 2);
   const usableSpan = BLOCK_DURATION_MS - EDGE_PADDING_MS * 2;
   const offsets = [];
 

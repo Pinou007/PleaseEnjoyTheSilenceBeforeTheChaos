@@ -29,12 +29,12 @@
       }
       h1 {
         margin: 0 0 0.35rem;
-        font-size: 1.25rem;
+        font-size: 1.2rem;
       }
       p.sub {
-        margin: 0 0 1.25rem;
+        margin: 0 0 1.15rem;
         color: var(--muted);
-        font-size: 0.88rem;
+        font-size: 0.85rem;
       }
       .card {
         border: 1px solid var(--border);
@@ -43,7 +43,7 @@
         padding: 1rem;
         display: flex;
         flex-direction: column;
-        gap: 0.9rem;
+        gap: 0.95rem;
       }
       label.row {
         display: flex;
@@ -51,24 +51,40 @@
         justify-content: space-between;
         gap: 1rem;
         cursor: pointer;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
       }
       label.row small {
         display: block;
         color: var(--muted);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
       }
       input[type="checkbox"] {
         width: 18px;
         height: 18px;
-        accent-color: #ef4444;
+        accent-color: #fafafa;
         cursor: pointer;
+      }
+      .range-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      input[type="range"] {
+        width: 130px;
+        accent-color: #fafafa;
+        cursor: pointer;
+      }
+      .range-val {
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+        min-width: 3.2em;
+        text-align: right;
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.6rem;
-        margin-top: 1.25rem;
+        margin-top: 1.15rem;
       }
       button {
         min-height: 38px;
@@ -78,7 +94,7 @@
         background: var(--surface);
         color: var(--text);
         font-weight: 600;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         cursor: pointer;
       }
       button.primary {
@@ -94,37 +110,48 @@
     </style>
   </head>
   <body>
-    <h1>Desktop &amp; Background Settings</h1>
-    <p class="sub">Configure startup and system tray behavior for Please enjoy the silence before the chaos.</p>
+    <h1>Application Settings</h1>
+    <p class="sub">Configure startup launch, background tray mode, and sound intensity.</p>
 
     <div class="card">
       <label class="row">
         <span>
           <strong>Launch at Windows Startup</strong>
-          <small>Automatically starts in background when you sign in to Windows.</small>
+          <small>Automatically runs when you sign in to Windows.</small>
         </span>
         <input id="opt-login" type="checkbox" />
       </label>
 
       <label class="row">
         <span>
-          <strong>Start Minimized in System Tray</strong>
-          <small>Runs silently in the taskbar triangle without opening a window.</small>
+          <strong>Background Mode (Start Hidden in Tray)</strong>
+          <small>Starts silently in the bottom-right taskbar triangle.</small>
         </span>
         <input id="opt-bg" type="checkbox" />
       </label>
 
       <label class="row">
         <span>
-          <strong>Background Audio Enabled</strong>
+          <strong>Background Audio Active</strong>
           <small>Allow chaos sounds to fire while running in the background.</small>
         </span>
         <input id="opt-audio" type="checkbox" />
       </label>
+
+      <label class="row" for="opt-intensity">
+        <span>
+          <strong>Sound Intensity</strong>
+          <small>Adjust chaos loudness from 20% to 200% boost.</small>
+        </span>
+        <span class="range-wrap">
+          <input id="opt-intensity" type="range" min="20" max="200" step="5" value="100" />
+          <span id="opt-intensity-val" class="range-val">100%</span>
+        </span>
+      </label>
     </div>
 
     <div class="actions">
-      <button id="btn-live" class="primary" type="button">Open Live Window</button>
+      <button id="btn-live" class="primary" type="button">Open Live View</button>
       <button id="btn-tray" type="button">Hide to Tray</button>
       <button id="btn-quit" type="button">Quit App</button>
     </div>
@@ -135,6 +162,8 @@
       const optLogin = document.getElementById('opt-login');
       const optBg = document.getElementById('opt-bg');
       const optAudio = document.getElementById('opt-audio');
+      const optIntensity = document.getElementById('opt-intensity');
+      const optIntensityVal = document.getElementById('opt-intensity-val');
       const status = document.getElementById('status');
 
       async function load() {
@@ -142,22 +171,29 @@
         optLogin.checked = Boolean(s.startAtLogin);
         optBg.checked = Boolean(s.startInBackground);
         optAudio.checked = Boolean(s.backgroundAudioEnabled);
+        const pct = Math.round((s.intensity ?? 1.0) * 100);
+        optIntensity.value = String(pct);
+        optIntensityVal.textContent = pct + '%';
       }
 
       async function save() {
+        const intensity = Number(optIntensity.value) / 100;
+        optIntensityVal.textContent = optIntensity.value + '%';
         const updated = await window.chaosCompanion.updateSettings({
           startAtLogin: optLogin.checked,
           startInBackground: optBg.checked,
           backgroundAudioEnabled: optAudio.checked,
+          intensity,
         });
         status.textContent = updated.startAtLogin
-          ? 'Saved — Startup background mode is active.'
+          ? 'Saved — Startup mode active.'
           : 'Saved.';
       }
 
       optLogin.addEventListener('change', save);
       optBg.addEventListener('change', save);
       optAudio.addEventListener('change', save);
+      optIntensity.addEventListener('input', save);
 
       document.getElementById('btn-live').addEventListener('click', () => window.chaosCompanion.openLive());
       document.getElementById('btn-tray').addEventListener('click', () => window.chaosCompanion.hideToTray());

@@ -1,7 +1,8 @@
 /**
  * Landing Page & Instant Fullscreen Live Controller (`index.html`)
- * - Clicking Start enters browser Fullscreen immediately, unlocks audio synchronously,
- *   pushes `live.html` to browser history, and renders the live clock + curve + loaded filename.
+ * - Clicking Start opens the Cookies & Loud Sound Confirmation Dialog.
+ * - Clicking Accept & Start enters browser Fullscreen immediately, unlocks audio,
+ *   pushes `live.html`, and renders the minimal curve + loaded filename (no clock).
  */
 
 import './ui-shell.js';
@@ -10,12 +11,16 @@ import { estimateServerClockOffsetMs, getLiveScheduleSnapshot } from './time-syn
 import { ChaosAudioEngine } from './audio-engine.js';
 
 const connectBtn = document.getElementById('connect-btn');
-const previewClock = document.getElementById('preview-clock');
+const confirmDialog = document.getElementById('start-confirm-dialog');
+const confirmAcceptBtn = document.getElementById('confirm-accept-btn');
+const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+
 const liveStage = document.getElementById('live-stage');
-const liveTimeEl = document.getElementById('live-time');
 const liveCurveEl = document.getElementById('live-curve');
 const loadedFileEl = document.getElementById('live-loaded-file');
 const liveBackBtn = document.getElementById('live-back-btn');
+const intensityInput = document.getElementById('intensity-range');
+const intensityValEl = document.getElementById('intensity-value');
 
 const audioEngine = new ChaosAudioEngine();
 const waveBins = new Uint8Array(64);
@@ -134,15 +139,24 @@ function drawCurve(isChaos, nowMs) {
   ctx.restore();
 }
 
+function triggerShake() {
+  if (!liveStage) return;
+  liveStage.classList.remove('is-shaking');
+  void liveStage.offsetWidth;
+  liveStage.classList.add('is-shaking');
+  window.setTimeout(() => liveStage.classList.remove('is-shaking'), 520);
+}
+
+function syncIntensityUI() {
+  const pct = Math.round(audioEngine.intensity * 100);
+  if (intensityInput) intensityInput.value = String(pct);
+  if (intensityValEl) intensityValEl.textContent = `${pct}%`;
+}
+
 function renderLoop() {
   const utcNowMs = Date.now() + state.clockOffsetMs;
-  const clockStr = new Date(utcNowMs).toISOString().slice(11, 19);
-
-  if (previewClock) previewClock.textContent = clockStr;
 
   if (state.isLive && liveStage) {
-    if (liveTimeEl) liveTimeEl.textContent = clockStr;
-
     let isChaos = false;
     if (state.sounds.length > 0) {
       const snap = getLiveScheduleSnapshot(utcNowMs, state.sounds);
@@ -167,7 +181,15 @@ function renderLoop() {
   window.requestAnimationFrame(renderLoop);
 }
 
-function enterFullscreenLive() {
+function startConfirmedLive() {
+  try {
+    window.localStorage.setItem('chaos_consent_accepted', '1');
+  } catch {
+    // Ignore storage restriction
+  }
+  confirmDialog?.close();
+
+  audioEngine.onChaosStrike = triggerShake;
   audioEngine.init();
   audioEngine.tryUnlock();
   if (state.sounds.length > 0) audioEngine.preloadLocal(state.sounds);
@@ -176,15 +198,11 @@ function enterFullscreenLive() {
     document.documentElement.requestFullscreen().catch(() => {});
   }
 
-  connectBtn?.classList.add('is-connecting');
-  window.setTimeout(() => {
-    connectBtn?.classList.remove('is-connecting');
-    state.isLive = true;
-    if (liveStage) liveStage.classList.remove('is-hidden');
-    if (window.location.pathname !== '/live.html') {
-      window.history.pushState({ live: true }, '', 'live.html');
-    }
-  }, 150);
+  state.isLive = true;
+  if (liveStage) liveStage.classList.remove('is-hidden');
+  if (window.location.pathname !== '/live.html') {
+    window.history.pushState({ live: true }, '', 'live.html');
+  }
 }
 
 function exitLive() {
@@ -195,7 +213,29 @@ function exitLive() {
 }
 
 async function init() {
-  connectBtn?.addEventListener('click', enterFullscreenLive);
+  syncIntensityUI();
+
+  intensityInput?.addEventListener('input', (e) => {
+    const next = Number(e.target.value) / 100;
+    audioEngine.setIntensity(next);
+    syncIntensityUI();
+  });
+
+  connectBtn?.addEventListener('click', () => {
+    connectBtn.classList.add('is-connecting');
+    window.setTimeout(() => {
+      connectBtn.classList.remove('is-connecting');
+      if (confirmDialog && typeof confirmDialog.showModal === 'function') {
+        confirmDialog.showModal();
+      } else {
+        startConfirmedLive();
+      }
+    }, 120);
+  });
+
+  confirmAcceptBtn?.addEventListener('click', startConfirmedLive);
+  confirmCancelBtn?.addEventListener('click', () => confirmDialog?.close());
+
   liveBackBtn?.addEventListener('click', exitLive);
   window.addEventListener('popstate', () => {
     if (state.isLive) exitLive();

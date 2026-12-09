@@ -8,164 +8,40 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
     <meta name="theme-color" content="#09090b" />
-    <meta
-      name="description"
-      content="Step into a calm, quiet room where peace feels permanent until sudden noise shatters the stillness at unpredictable moments."
-    />
-    <title>Please enjoy the silence before the chaos</title>
+    <title>Live — Please enjoy the silence before the chaos</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/main.css" />
-    <script type="module" src="assets/js/landing.js"></script>
+    <script type="module" src="assets/js/live.js"></script>
   </head>
-  <body data-page="home">
-    <div class="ad-slot ad-slot-top" data-ad-slot="top" aria-label="Advertisement"></div>
+  <body class="live-body" data-page="live">
+    <div class="live-topbar">
+      <a id="live-back-btn" class="back-btn" href="/">
+        <span aria-hidden="true">&larr;</span>
+        <span data-i18n="btnBack">Back</span>
+      </a>
 
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="/">
-          <img class="brand-wave" src="assets/icons/icon.svg" alt="" width="44" height="18" />
-          <span class="brand-full" data-i18n="brandName">Please enjoy the silence before the chaos</span>
-          <span class="brand-short" aria-hidden="true">PETSBTC</span>
-        </a>
+      <div class="live-controls-bar">
+        <label class="intensity-control" for="intensity-range">
+          <span data-i18n="intensityLabel">Intensity</span>
+          <input id="intensity-range" type="range" min="20" max="200" step="5" value="100" />
+          <span id="intensity-value" class="intensity-val">100%</span>
+        </label>
 
-        <button
-          id="burger-btn"
-          class="burger-btn"
-          type="button"
-          aria-label="Menu"
-          aria-expanded="false"
-          aria-controls="header-nav"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-        </button>
-
-        <nav id="header-nav" class="header-nav" aria-label="Main navigation">
-          <a class="nav-link" href="/" aria-current="page" data-i18n="navHome">Home</a>
-          <a class="nav-link" href="download.html" data-i18n="navDownload">Download</a>
-        </nav>
-      </div>
-    </header>
-
-    <div class="page-shell">
-      <aside class="ad-slot ad-slot-rail" data-ad-slot="left" aria-label="Advertisement"></aside>
-
-      <main class="container concept-main">
-        <div class="concept-layout">
-          <section aria-labelledby="hero-title">
-            <h1 id="hero-title" class="concept-title" data-i18n="heroTitle">
-              Please enjoy the silence before the chaos.
-            </h1>
-            <p class="concept-desc" data-i18n="heroDesc">
-              Step into a calm, quiet room where peace feels permanent—until sudden, unfiltered noise shatters the stillness at unpredictable moments. Enter at your own risk; once inside, the volume stays open.
-            </p>
-
-            <div class="actions-row">
-              <button id="connect-btn" class="btn btn-primary btn-connect" type="button">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5.14v14l11-7-11-7Z"/>
-                </svg>
-                <span data-i18n="btnStart">Start</span>
-              </button>
-              <a class="btn btn-secondary" href="download.html" data-i18n="btnDownload">
-                Download App
-              </a>
-            </div>
-          </section>
-
-          <aside class="app-preview-card" aria-label="Application preview">
-            <div class="preview-topbar">
-              <span class="preview-dots" aria-hidden="true">
-                <span class="preview-dot"></span>
-                <span class="preview-dot"></span>
-                <span class="preview-dot"></span>
-              </span>
-              <span data-i18n="previewLabel">LIVE VIEW</span>
-            </div>
-            <div class="preview-body">
-              <time id="preview-clock" class="preview-clock">00:00:00</time>
-              <svg class="preview-wave-svg" viewBox="0 0 280 54" fill="none" aria-hidden="true">
-                <path
-                  d="M4 27 H92 L104 18 L114 36 L124 8 L134 46 L144 16 L154 32 L164 27 H276"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <span class="preview-file" data-i18n="previewWaiting">Loaded: waiting for sound...</span>
-            </div>
-          </aside>
-        </div>
-      </main>
-
-      <aside class="ad-slot ad-slot-rail" data-ad-slot="right" aria-label="Advertisement"></aside>
-    </div>
-
-    <div class="ad-slot ad-slot-bottom" data-ad-slot="bottom" aria-label="Advertisement"></div>
-
-    <footer class="site-footer">
-      <div class="container footer-grid">
-        <div class="footer-info">
-          <span class="footer-brand" data-i18n="footerNote">
-            Please enjoy the silence before the chaos — Created by Pinou007.
-          </span>
-          <div class="footer-links">
-            <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
-            <a class="footer-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a class="footer-link" href="https://x.com/Pinou007hd" target="_blank" rel="noopener noreferrer">X / Twitter</a>
-            <a class="footer-link" href="https://pinou007.fr/" target="_blank" rel="noopener noreferrer">pinou007.fr</a>
-            <a class="footer-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
-          </div>
-        </div>
-
-        <div class="footer-controls">
-          <button id="theme-cycle-btn" class="footer-btn" type="button" aria-label="Switch theme">
-            <svg data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
-              <path d="M8 21h8M12 17v4"></path>
-            </svg>
-            <svg class="is-hidden" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            </svg>
-            <svg class="is-hidden" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <span data-theme-label data-i18n="themeSystem">Theme: System</span>
-          </button>
-
-          <select id="lang-select" class="footer-select" aria-label="Language">
-            <option value="en">English</option>
-            <option value="fr">Français</option>
-            <option value="es">Español</option>
-            <option value="de">Deutsch</option>
-            <option value="it">Italiano</option>
-            <option value="pt">Português</option>
-            <option value="nl">Nederlands</option>
-            <option value="pl">Polski</option>
-          </select>
-        </div>
-      </div>
-    </footer>
-
-    <!-- Instant Fullscreen Live Stage (entered directly on Start click) -->
-    <div id="live-stage" class="live-stage is-hidden" role="region" aria-label="Live stage">
-      <div class="live-topbar">
-        <button id="live-back-btn" class="back-btn" type="button">
-          <span aria-hidden="true">&larr;</span>
-          <span data-i18n="btnBack">Back</span>
+        <button id="app-settings-btn" class="back-btn is-hidden" type="button" data-i18n="appSettingsBtn">
+          Settings
         </button>
       </div>
-      <div class="live-center">
-        <time id="live-time" class="live-time" aria-live="off">00:00:00</time>
-        <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
-        <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
-          Loaded: waiting for next chaos sound...
-        </p>
-      </div>
     </div>
+
+    <main class="live-center">
+      <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
+      <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
+        Loaded: waiting for next chaos sound...
+      </p>
+      <p id="live-unlock-hint" class="live-unlock-hint is-hidden" data-i18n="liveTapHint">
+        Tap anywhere if your browser muted initial playback
+      </p>
+    </main>
   </body>
 </html>

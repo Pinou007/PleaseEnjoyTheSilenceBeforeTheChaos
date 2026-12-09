@@ -1,15 +1,15 @@
 {
   "name": "silence-before-chaos-desktop",
-  "version": "1.1.0",
-  "description": "Synchronized global silence and sudden chaos desktop companion with background system tray and startup mode.",
-  "author": "Pinou007 <https://pinou007.fr/>",
+  "version": "1.2.0",
+  "description": "Synchronized global silence and sudden chaos desktop application with integrated startup, background tray, and sound intensity controls.",
+  "author": "Pinou007 <https://www.pinou007.fr/>",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "start:bg": "electron . --background",
     "sync:web": "node sync-web.mjs",
-    "build:win": "node sync-web.mjs && electron-builder --win nsis portable",
+    "build:win": "node sync-web.mjs && electron-builder --win nsis",
     "build:linux": "node sync-web.mjs && electron-builder --linux tar.gz"
   },
   "devDependencies": {
@@ -21,7 +21,7 @@
     "productName": "Silence Before Chaos",
     "copyright": "Copyright © 2026 Pinou007",
     "directories": {
-      "output": "dist-v2",
+      "output": "dist-v3",
       "buildResources": "build"
     },
     "asarUnpack": [
@@ -36,8 +36,7 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        { "target": "nsis", "arch": ["x64"] }
       ],
       "icon": "../../assets/icons/icon.ico"
     },
@@ -53,9 +52,6 @@
       "include": "build/installer.nsh",
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true
-    },
-    "portable": {
-      "artifactName": "Silence-Before-Chaos-Background-${version}.${ext}"
     },
     "linux": {
       "target": ["tar.gz"],

@@ -16,14 +16,25 @@
   </head>
   <body class="live-body" data-page="live">
     <div class="live-topbar">
-      <a class="back-btn" href="/">
+      <a id="live-back-btn" class="back-btn" href="/">
         <span aria-hidden="true">&larr;</span>
         <span data-i18n="btnBack">Back</span>
       </a>
+
+      <div class="live-controls-bar">
+        <label class="intensity-control" for="intensity-range">
+          <span data-i18n="intensityLabel">Intensity</span>
+          <input id="intensity-range" type="range" min="20" max="200" step="5" value="100" />
+          <span id="intensity-value" class="intensity-val">100%</span>
+        </label>
+
+        <button id="app-settings-btn" class="back-btn is-hidden" type="button" data-i18n="appSettingsBtn">
+          Settings
+        </button>
+      </div>
     </div>
 
     <main class="live-center">
-      <time id="live-time" class="live-time" aria-live="off">00:00:00</time>
       <canvas id="live-curve" class="live-curve-canvas" aria-hidden="true"></canvas>
       <p id="live-loaded-file" class="live-loaded-file" data-i18n="liveWaitingFile">
         Loaded: waiting for next chaos sound...

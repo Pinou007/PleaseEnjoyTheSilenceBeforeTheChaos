@@ -1,15 +1,17 @@
 /**
  * Dedicated Live Page (`live.html`)
- * Displays passing time, minimal curve, Back button, and the currently loaded sound filename.
+ * - Shows ONLY the minimal live curve + loaded sound filename (no UTC clock).
+ * - Inside native desktop/mobile app wrappers, hides the Back button and enables Settings access.
+ * - Supports intensity adjustment (20%–200%), screen shake, and phone vibration.
  */
 
-import { initThemeControl } from './theme.js';
+import { initThemeControl, getStoredThemePreference, updateThemeButtonLabel } from './theme.js';
 import { initLanguageSelector, t } from './i18n.js';
 import { estimateServerClockOffsetMs, getLiveScheduleSnapshot } from './time-sync.js';
 import { ChaosAudioEngine } from './audio-engine.js';
 
+initLanguageSelector(() => updateThemeButtonLabel(getStoredThemePreference()));
 initThemeControl();
-initLanguageSelector();
 
 const audioEngine = new ChaosAudioEngine();
 const waveBins = new Uint8Array(64);
@@ -19,10 +21,29 @@ const state = {
   lastLoadedLabel: '',
 };
 
-const liveTimeEl = document.getElementById('live-time');
+const isNativeApp = Boolean(
+  window.chaosCompanion?.isDesktopApp ||
+    (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+);
+
+const backBtn = document.getElementById('live-back-btn');
+const settingsBtn = document.getElementById('app-settings-btn');
 const liveCurveEl = document.getElementById('live-curve');
 const loadedFileEl = document.getElementById('live-loaded-file');
 const unlockHintEl = document.getElementById('live-unlock-hint');
+const intensityInput = document.getElementById('intensity-range');
+const intensityValEl = document.getElementById('intensity-value');
+
+if (isNativeApp && backBtn) {
+  backBtn.classList.add('is-hidden');
+}
+
+if (window.chaosCompanion?.isDesktopApp && settingsBtn) {
+  settingsBtn.classList.remove('is-hidden');
+  settingsBtn.addEventListener('click', () => {
+    window.chaosCompanion.openSettings?.();
+  });
+}
 
 function parseUrlsTxt(text) {
   const results = [];
@@ -59,9 +80,7 @@ async function loadSoundPool() {
     const res = await fetch('sounds.json', { cache: 'no-cache' });
     if (res.ok) {
       const manifest = await res.json();
-      for (const s of manifest.sounds || []) {
-        merged.set(s.key || s.url, s);
-      }
+      for (const s of manifest.sounds || []) merged.set(s.key || s.url, s);
     }
   } catch {
     // Fallback to sounds-urls.txt
@@ -76,7 +95,7 @@ async function loadSoundPool() {
       }
     }
   } catch {
-    // Optional file
+    // Optional
   }
 
   state.sounds = Array.from(merged.values()).sort((a, b) =>
@@ -134,17 +153,27 @@ function drawCurve(isChaos, nowMs) {
   ctx.restore();
 }
 
+function triggerShake() {
+  document.body.classList.remove('is-shaking');
+  void document.body.offsetWidth;
+  document.body.classList.add('is-shaking');
+  window.setTimeout(() => document.body.classList.remove('is-shaking'), 520);
+}
+
+function syncIntensityUI() {
+  const pct = Math.round(audioEngine.intensity * 100);
+  if (intensityInput) intensityInput.value = String(pct);
+  if (intensityValEl) intensityValEl.textContent = `${pct}%`;
+}
+
 function updateUnlockHint() {
   if (unlockHintEl) {
-    unlockHintEl.classList.toggle('is-hidden', audioEngine.unlocked);
+    unlockHintEl.classList.toggle('is-hidden', audioEngine.unlocked || isNativeApp);
   }
 }
 
 function renderLoop() {
   const utcNowMs = Date.now() + state.clockOffsetMs;
-  if (liveTimeEl) {
-    liveTimeEl.textContent = new Date(utcNowMs).toISOString().slice(11, 19);
-  }
 
   let isChaos = false;
   if (state.sounds.length > 0) {
@@ -170,30 +199,37 @@ function renderLoop() {
 }
 
 async function init() {
+  if (window.chaosCompanion?.getSettings) {
+    try {
+      const s = await window.chaosCompanion.getSettings();
+      if (s && typeof s.intensity === 'number') {
+        audioEngine.setIntensity(s.intensity);
+      }
+    } catch {
+      // Ignore bridge error
+    }
+    window.chaosCompanion.onIntensityChange?.((val) => {
+      audioEngine.setIntensity(val);
+      syncIntensityUI();
+    });
+  }
+
+  syncIntensityUI();
+  intensityInput?.addEventListener('input', (e) => {
+    const next = audioEngine.setIntensity(Number(e.target.value) / 100);
+    syncIntensityUI();
+    window.chaosCompanion?.updateSettings?.({ intensity: next });
+  });
+
   audioEngine.onUnlockChange = updateUnlockHint;
+  audioEngine.onChaosStrike = triggerShake;
   audioEngine.init();
   updateUnlockHint();
 
-  const [, offset] = await Promise.all([
-    loadSoundPool(),
-    estimateServerClockOffsetMs(),
-  ]);
+  const [, offset] = await Promise.all([loadSoundPool(), estimateServerClockOffsetMs()]);
   state.clockOffsetMs = offset;
   if (state.sounds.length > 0) {
     audioEngine.preloadLocal(state.sounds);
-  }
-
-  if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-    // Request fullscreen gently if invoked in an interactive context
-    window.addEventListener(
-      'pointerdown',
-      () => {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      },
-      { once: true, passive: true }
-    );
   }
 
   window.requestAnimationFrame(renderLoop);

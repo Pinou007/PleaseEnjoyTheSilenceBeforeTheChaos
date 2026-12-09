@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "count": 23,
-  "poolHash": "7b2d976fdf7679d6",
+  "count": 32,
+  "poolHash": "b73cbbb78f4c17c9",
   "sounds": [
     {
       "id": "aller-ftg",
@@ -49,6 +49,15 @@
       "source": "local"
     },
     {
+      "id": "auuuuuuugh",
+      "key": "auuuuuuugh.mp3",
+      "title": "Auuuuuuugh",
+      "url": "song/auuuuuuugh.mp3",
+      "durationMs": 9900,
+      "nameHash": "9491816a",
+      "source": "local"
+    },
+    {
       "id": "bark-fart_XRsy1HE",
       "key": "bark-fart_XRsy1HE.mp3",
       "title": "Bark Fart",
@@ -85,12 +94,30 @@
       "source": "local"
     },
     {
+      "id": "dj-airhorn",
+      "key": "dj-airhorn.mp3",
+      "title": "Dj",
+      "url": "song/dj-airhorn.mp3",
+      "durationMs": 3056,
+      "nameHash": "20f35c63",
+      "source": "local"
+    },
+    {
       "id": "dry-fart",
       "key": "dry-fart.mp3",
       "title": "Dry Fart",
       "url": "song/dry-fart.mp3",
       "durationMs": 392,
       "nameHash": "381a10e6",
+      "source": "local"
+    },
+    {
+      "id": "emotional-damage",
+      "key": "emotional-damage.mp3",
+      "title": "Emotional",
+      "url": "song/emotional-damage.mp3",
+      "durationMs": 2664,
+      "nameHash": "b18f43cb",
       "source": "local"
     },
     {
@@ -157,6 +184,15 @@
       "source": "local"
     },
     {
+      "id": "pig-grunt",
+      "key": "pig-grunt.mp3",
+      "title": "Pig Grunt",
+      "url": "song/pig-grunt.mp3",
+      "durationMs": 418,
+      "nameHash": "14c6f314",
+      "source": "local"
+    },
+    {
       "id": "punch-gaming-sound-effect-hd_RzlG1GE",
       "key": "punch-gaming-sound-effect-hd_RzlG1GE.mp3",
       "title": "Punch Gaming Sound Effect Hd",
@@ -166,12 +202,39 @@
       "source": "local"
     },
     {
+      "id": "roblox-oof",
+      "key": "roblox-oof.mp3",
+      "title": "Roblox Oof",
+      "url": "song/roblox-oof.mp3",
+      "durationMs": 1071,
+      "nameHash": "b15a0cca",
+      "source": "local"
+    },
+    {
       "id": "spas-12_l3MBYEj",
       "key": "spas-12_l3MBYEj.mp3",
       "title": "Spas 12",
       "url": "song/spas-12_l3MBYEj.mp3",
       "durationMs": 3552,
       "nameHash": "7f81e8b7",
+      "source": "local"
+    },
+    {
+      "id": "spongebob-fail",
+      "key": "spongebob-fail.mp3",
+      "title": "Spongebob Fail",
+      "url": "song/spongebob-fail.mp3",
+      "durationMs": 3344,
+      "nameHash": "314b1751",
+      "source": "local"
+    },
+    {
+      "id": "taco-bell-bong",
+      "key": "taco-bell-bong.mp3",
+      "title": "Taco Bell Bong",
+      "url": "song/taco-bell-bong.mp3",
+      "durationMs": 1985,
+      "nameHash": "90ad6ee9",
       "source": "local"
     },
     {
@@ -199,6 +262,24 @@
       "url": "song/undertakers-bell_2UwFCIe.mp3",
       "durationMs": 4258,
       "nameHash": "e3d6cad9",
+      "source": "local"
+    },
+    {
+      "id": "vine-boom-classic",
+      "key": "vine-boom-classic.mp3",
+      "title": "Vine Boom",
+      "url": "song/vine-boom-classic.mp3",
+      "durationMs": 1332,
+      "nameHash": "7d74ff12",
+      "source": "local"
+    },
+    {
+      "id": "windows-xp-error",
+      "key": "windows-xp-error.mp3",
+      "title": "Windows Xp Error",
+      "url": "song/windows-xp-error.mp3",
+      "durationMs": 1045,
+      "nameHash": "e7feaa22",
       "source": "local"
     },
     {

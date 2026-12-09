@@ -21,10 +21,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
-test('manifest generator discovers 23 local MP3s deterministically', async () => {
+test('manifest generator discovers 32+ audio files deterministically', async () => {
   const manifest = await generateManifest();
   assert.equal(manifest.version, 1);
-  assert.ok(manifest.count >= 23);
+  assert.ok(manifest.count >= 32);
   for (const s of manifest.sounds) {
     assert.ok(s.durationMs >= 300);
     assert.equal(s.nameHash, fnv1a32Hex(s.key));
@@ -56,9 +56,10 @@ test('UTC minute schedule is deterministic and never overlaps', async () => {
   const a = getBlockSchedule(blockIndex, manifest.sounds);
   const b = getBlockSchedule(blockIndex, manifest.sounds);
   assert.deepEqual(a, b);
-  assert.ok(a.length >= 3 && a.length <= 5);
+  assert.ok(a.length >= 2 && a.length <= 3);
 
   for (let i = 1; i < a.length; i++) {
+    assert.ok(a[i].startMs - a[i - 1].startMs >= 35_000);
     assert.ok(a[i].startMs > a[i - 1].endMs);
   }
 });
@@ -79,7 +80,7 @@ test('root files CNAME, index.html, download.html, privacy.html, and 404.html ar
   const cname = (await fs.readFile(path.join(PROJECT_ROOT, 'CNAME'), 'utf8')).trim();
   assert.equal(cname, 'please-enjoy-the-silence-before-the-chaos.pinou007.fr');
 
-  for (const page of ['index.html', 'live.html', 'download.html', 'privacy.html', '404.html']) {
+  for (const page of ['index.html', 'live.html', 'download.html', 'privacy.html', 'report.html', '404.html']) {
     const content = await fs.readFile(path.join(PROJECT_ROOT, page), 'utf8');
     assert.ok(content.includes('Content-Security-Policy'), `${page} missing CSP`);
     assert.ok(!content.includes('style='), `${page} should not have inline styles`);

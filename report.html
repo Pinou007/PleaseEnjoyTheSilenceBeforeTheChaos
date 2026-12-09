@@ -8,13 +8,13 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
     <meta name="theme-color" content="#09090b" />
-    <title>Privacy &amp; Legal — Please enjoy the silence before the chaos</title>
+    <title>Report a Bug — Please enjoy the silence before the chaos</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="stylesheet" href="assets/css/tokens.css" />
     <link rel="stylesheet" href="assets/css/main.css" />
-    <script type="module" src="assets/js/ui-shell.js"></script>
+    <script type="module" src="assets/js/report.js"></script>
   </head>
-  <body data-page="privacy">
+  <body data-page="report">
     <div class="ad-slot ad-slot-top" data-ad-slot="top" aria-label="Advertisement"></div>
 
     <header class="site-header">
@@ -45,56 +45,58 @@
       </div>
     </header>
 
-    <main class="container page-main">
-      <div class="page-header">
-        <h1 class="page-title" data-i18n="privacyTitle">Privacy Policy &amp; Legal Notice</h1>
-        <p class="page-subtitle" data-i18n="privacySubtitle">
-          GDPR (EU 2016/679) compliance, data minimization, and legal disclosures.
-        </p>
-      </div>
+    <div class="page-shell">
+      <aside class="ad-slot ad-slot-rail" data-ad-slot="left" aria-label="Advertisement"></aside>
 
-      <article class="prose-card">
-        <h2 data-i18n="privacyH1">1. Publisher &amp; Data Controller</h2>
-        <p data-i18n="privacyP1">
-          This web application ("Please enjoy the silence before the chaos") is a non-commercial independent creative software project published by Pinou007.
-        </p>
+      <main class="container page-main">
+        <div class="page-header">
+          <h1 class="page-title" data-i18n="reportTitle">Report a Bug or Suggest a Sound</h1>
+          <p class="page-subtitle" data-i18n="reportSubtitle">
+            Fill in the details below and submit to open a pre-filled issue directly on GitHub.
+          </p>
+        </div>
 
-        <h2 data-i18n="privacyH2">2. Strictly Zero Personal Data Collection</h2>
-        <p data-i18n="privacyP2">
-          In strict accordance with the principle of Privacy by Design (Article 25 of the GDPR), this service collects, processes, stores, and transmits zero personal data. No IP addresses, user accounts, emails, behavioral analytics, cookies, or tracking pixels are used.
-        </p>
+        <div class="prose-card">
+          <form id="bug-report-form" class="report-form">
+            <div class="form-field">
+              <label for="report-topic" data-i18n="reportTopicLabel">Category</label>
+              <select id="report-topic" class="form-control">
+                <option value="Bug" data-i18n="reportCatBug">Bug Report</option>
+                <option value="Sound" data-i18n="reportCatSound">Funny Sound Suggestion</option>
+                <option value="Feature" data-i18n="reportCatFeature">Feature Improvement</option>
+              </select>
+            </div>
 
-        <h2 data-i18n="privacyH3">3. Local Browser Preferences (Article 6)</h2>
-        <p data-i18n="privacyP3">
-          To preserve your display comfort, only your optional interface language and theme choice (System, Light, Dark) are stored locally in your browser via localStorage. This technical state never leaves your device and can be cleared anytime in browser settings.
-        </p>
+            <div class="form-field">
+              <label for="report-title" data-i18n="reportTitleLabel">Title</label>
+              <input id="report-title" class="form-control" type="text" required maxlength="120" />
+            </div>
 
-        <h2 data-i18n="privacyH4">4. Hosting &amp; Third-Party Infrastructure</h2>
-        <p data-i18n="privacyP4">
-          Static files are served via GitHub Pages and routed through Cloudflare DNS/CDN infrastructure, which may process standard transient network routing metadata solely for transport security and DDoS protection under their respective privacy policies.
-        </p>
+            <div class="form-field">
+              <label for="report-desc" data-i18n="reportDescLabel">Details</label>
+              <textarea id="report-desc" class="form-control" required maxlength="2500"></textarea>
+            </div>
 
-        <h2 data-i18n="privacyH5">5. Your Rights Under GDPR (Articles 15–22)</h2>
-        <p data-i18n="privacyP5">
-          Because no personal data is collected or stored by this application, no user profiles exist to export or erase. Should you have any privacy inquiry or wish to lodge a complaint, you may contact the publisher via GitHub or consult your national supervisory authority (such as the CNIL in France).
-        </p>
-      </article>
-    </main>
+            <div>
+              <button class="btn btn-primary" type="submit" data-i18n="reportSubmit">
+                Open Issue on GitHub
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <aside class="ad-slot ad-slot-rail" data-ad-slot="right" aria-label="Advertisement"></aside>
+    </div>
 
     <div class="ad-slot ad-slot-bottom" data-ad-slot="bottom" aria-label="Advertisement"></div>
 
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-info">
-          <span class="footer-brand" data-i18n="footerNote">
-            Please enjoy the silence before the chaos — Created by Pinou007.
-          </span>
           <div class="footer-links">
             <a class="footer-link" href="privacy.html" data-i18n="navPrivacy">Privacy &amp; Legal</a>
-            <a class="footer-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a class="footer-link" href="https://x.com/Pinou007hd" target="_blank" rel="noopener noreferrer">X / Twitter</a>
-            <a class="footer-link" href="https://pinou007.fr/" target="_blank" rel="noopener noreferrer">pinou007.fr</a>
-            <a class="footer-link" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+            <a class="footer-link" href="/" data-i18n="navHome">Home</a>
           </div>
         </div>
 
