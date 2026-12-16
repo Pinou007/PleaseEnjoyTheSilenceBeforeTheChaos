@@ -127,10 +127,10 @@ function parseMp3DurationMs(buf) {
 function detectDurationMs(buf, ext) {
   if (ext === '.mp3') {
     const parsed = parseMp3DurationMs(buf);
-    if (parsed !== null && parsed > 0) return parsed;
+    if (parsed !== null && parsed > 0) return Math.max(400, parsed);
   } else if (ext === '.wav') {
     const parsed = parseWavDurationMs(buf);
-    if (parsed !== null && parsed > 0) return parsed;
+    if (parsed !== null && parsed > 0) return Math.max(400, parsed);
   }
   return 3000;
 }
@@ -194,6 +194,12 @@ export async function generateManifest(options = {}) {
     const ext = path.extname(filename).toLowerCase();
     const durationMs = detectDurationMs(buf, ext);
     const nameHash = fnv1a32Hex(filename);
+    const lower = filename.toLowerCase();
+    let category = 'memes';
+    if (lower.startsWith('animals-')) category = 'animals';
+    else if (lower.startsWith('games-')) category = 'games';
+    else if (lower.startsWith('loud-') || lower.includes('scream') || lower.includes('horn') || lower.includes('pipe') || lower.includes('boom')) category = 'loud';
+    else if (lower.startsWith('ambient-') || lower.includes('noise') || lower.includes('rain') || lower.includes('wind')) category = 'ambient';
 
     poolHasher.update(`local:${filename};`);
     sounds.push({
@@ -203,6 +209,7 @@ export async function generateManifest(options = {}) {
       url: `song/${encodeURIComponent(filename)}`,
       durationMs,
       nameHash,
+      category,
       source: 'local',
     });
   }

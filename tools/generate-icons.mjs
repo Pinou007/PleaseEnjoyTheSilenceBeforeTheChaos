@@ -74,21 +74,21 @@ function renderPngIcon(size) {
       if (nx >= 0.12 && nx <= 0.88 && !inGap) {
         let waveY = 0.5;
         let isSpike = false;
-        if (nx >= 0.34 && nx <= 0.66) {
+        if (nx >= 0.30 && nx <= 0.70) {
           isSpike = true;
-          const p = (nx - 0.34) / 0.32;
-          waveY = 0.5 - Math.sin(p * Math.PI * 5) * Math.sin(p * Math.PI) * 0.28;
+          const p = (nx - 0.30) / 0.40;
+          waveY = 0.5 - Math.sin(p * Math.PI * 4) * Math.sin(p * Math.PI) * 0.34;
         }
-        const thickness = Math.max(1.5, size * 0.032);
+        const thickness = Math.max(2.5, size * 0.068);
         if (Math.abs(ny - waveY) * size <= thickness) {
           if (isSpike) {
             r = 220;
             g = 38;
             b = 38;
           } else {
-            r = 24;
-            g = 24;
-            b = 27;
+            r = 9;
+            g = 9;
+            b = 11;
           }
         }
       }

@@ -563,6 +563,12 @@ export const TRANSLATIONS = {
     themeLight: 'المظهر: فاتح',
     themeDark: 'المظهر: داكن',
   },
+  zh: { heroTitle: '请享受混沌之前的宁静。', btnStart: '开始', btnDownload: '下载应用', navHome: '首页', navDownload: '下载', navStart: '开始', navPrivacy: '隐私与条款', navReport: '反馈问题' },
+  tr: { heroTitle: 'Kaostan önceki sessizliğin tadını çıkarın.', btnStart: 'Başlat', btnDownload: 'Uygulamayı İndir', navHome: 'Ana Sayfa', navDownload: 'İndir', navStart: 'Başlat', navPrivacy: 'Gizlilik', navReport: 'Hata Bildir' },
+  uk: { heroTitle: 'Насолоджуйтесь тишею перед хаосом.', btnStart: 'Почати', btnDownload: 'Завантажити', navHome: 'Головна', navDownload: 'Завантажити', navStart: 'Почати', navPrivacy: 'Конфіденційність', navReport: 'Повідомити' },
+  sv: { heroTitle: 'Njut av tystnaden före kaoset.', btnStart: 'Starta', btnDownload: 'Ladda ner app', navHome: 'Hem', navDownload: 'Ladda ner', navStart: 'Starta', navPrivacy: 'Integritet', navReport: 'Rapportera fel' },
+  hi: { heroTitle: 'अराजकता से पहले की शांति का आनंद लें।', btnStart: 'शुरू करें', btnDownload: 'ऐप डाउनलोड करें', navHome: 'होम', navDownload: 'डाउनलोड', navStart: 'शुरू करें', navPrivacy: 'गोपनीयता', navReport: 'बग रिपोर्ट' },
+  vi: { heroTitle: 'Hãy tận hưởng sự im lặng trước hỗn loạn.', btnStart: 'Bắt đầu', btnDownload: 'Tải ứng dụng', navHome: 'Trang chủ', navDownload: 'Tải xuống', navStart: 'Bắt đầu', navPrivacy: 'Quyền riêng tư', navReport: 'Báo lỗi' },
 };
 
 export function detectSystemLanguage() {

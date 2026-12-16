@@ -8,6 +8,7 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
     <meta name="theme-color" content="#09090b" />
+    <script src="assets/js/theme-init.js"></script>
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Live — Please enjoy the silence before the chaos" />
@@ -120,8 +121,49 @@
             <option value="ja">日本語</option>
             <option value="ko">한국어</option>
             <option value="ar">العربية</option>
+            <option value="zh">中文</option>
+            <option value="tr">Türkçe</option>
+            <option value="uk">Українська</option>
+            <option value="sv">Svenska</option>
+            <option value="hi">हिन्दी</option>
+            <option value="vi">Tiếng Việt</option>
           </select>
         </label>
+
+        <label class="settings-row">
+          <span>
+            <strong>Session</strong>
+            <small>Choose which sound pool to play.</small>
+          </span>
+          <select id="session-select" class="footer-select">
+            <option value="all">All Sounds (250+)</option>
+            <option value="memes">Memes</option>
+            <option value="animals">Animals</option>
+            <option value="games">Video Games</option>
+            <option value="loud">Loud &amp; Chaos</option>
+            <option value="ambient">Ambient / White Noise</option>
+          </select>
+        </label>
+
+        <label class="settings-row">
+          <span>
+            <strong>Channel Speed</strong>
+            <small>Slow is the default global pace.</small>
+          </span>
+          <select id="channel-select" class="footer-select">
+            <option value="slow">Slow (Default)</option>
+            <option value="normal">Normal</option>
+            <option value="fast">Fast</option>
+          </select>
+        </label>
+
+        <div id="update-banner" class="settings-row is-hidden">
+          <span>
+            <strong>Update Available</strong>
+            <small>A newer release is available on GitHub.</small>
+          </span>
+          <a id="update-banner-link" class="btn btn-primary" href="https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest" target="_blank" rel="noopener noreferrer">Download</a>
+        </div>
 
         <div class="settings-row">
           <strong data-i18n="settingsTheme">Theme</strong>

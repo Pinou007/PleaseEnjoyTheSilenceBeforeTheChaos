@@ -19,6 +19,8 @@ const state = {
   sounds: [],
   clockOffsetMs: 0,
   lastLoadedLabel: '',
+  session: localStorage.getItem('chaos_session') || new URLSearchParams(window.location.search).get('session') || 'all',
+  channel: localStorage.getItem('chaos_channel') || new URLSearchParams(window.location.search).get('channel') || 'slow',
 };
 
 const isNativeApp = Boolean(
@@ -76,7 +78,7 @@ function closeSettingsPage() {
 }
 
 async function initFullPageSettings() {
-  if (!isNativeApp || !settingsBtn || !settingsView) return;
+  if (!settingsBtn || !settingsView) return;
   settingsBtn.classList.remove('is-hidden');
 
   const isDesktop = Boolean(window.chaosCompanion?.isDesktopApp);
@@ -263,12 +265,14 @@ function updateUnlockHint() {
   }
 }
 
-function renderLoop() {
+function checkAudioScheduleTick() {
   const utcNowMs = Date.now() + state.clockOffsetMs;
-
   let isChaos = false;
   if (state.sounds.length > 0) {
-    const snap = getLiveScheduleSnapshot(utcNowMs, state.sounds);
+    const snap = getLiveScheduleSnapshot(utcNowMs, state.sounds, {
+      category: state.session,
+      channel: state.channel,
+    });
     isChaos = Boolean(snap.activeEvent);
 
     if (snap.activeEvent) {
@@ -282,11 +286,69 @@ function renderLoop() {
       loadedFileEl.textContent = t('liveWaitingFile');
     }
   }
-
   document.body.classList.toggle('is-chaos', isChaos);
   updateUnlockHint();
+  return { utcNowMs, isChaos };
+}
+
+function startBackgroundAudioTicker() {
+  try {
+    const workerCode = 'setInterval(() => postMessage(1), 150);';
+    const blob = new Blob([workerCode], { type: 'application/javascript' });
+    const worker = new Worker(URL.createObjectURL(blob));
+    worker.onmessage = () => checkAudioScheduleTick();
+  } catch {
+    window.setInterval(() => checkAudioScheduleTick(), 200);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      audioEngine.unlock();
+      checkAudioScheduleTick();
+    }
+  });
+}
+
+function renderLoop() {
+  const { utcNowMs, isChaos } = checkAudioScheduleTick();
   drawCurve(isChaos, utcNowMs);
+  const sessionSelect = document.getElementById('session-select');
+  const channelSelect = document.getElementById('channel-select');
+  if (sessionSelect) {
+    sessionSelect.value = state.session;
+    sessionSelect.addEventListener('change', () => {
+      state.session = sessionSelect.value;
+      localStorage.setItem('chaos_session', state.session);
+      state.lastLoadedLabel = '';
+    });
+  }
+  if (channelSelect) {
+    channelSelect.value = state.channel;
+    channelSelect.addEventListener('change', () => {
+      state.channel = channelSelect.value;
+      localStorage.setItem('chaos_channel', state.channel);
+      state.lastLoadedLabel = '';
+    });
+  }
+
+  startBackgroundAudioTicker();
   window.requestAnimationFrame(renderLoop);
+
+  if (isNativeApp) {
+    fetch('https://api.github.com/repos/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        const latest = String(rel?.tag_name || '').replace(/^v/, '');
+        if (latest && latest !== '1.5.0') {
+          const banner = document.getElementById('update-banner');
+          const link = document.getElementById('update-banner-link');
+          if (banner && link) {
+            link.href = rel.html_url || 'https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest';
+            banner.classList.remove('is-hidden');
+          }
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 async function init() {
@@ -354,7 +416,44 @@ async function init() {
     audioEngine.preloadLocal(state.sounds);
   }
 
+  const sessionSelect = document.getElementById('session-select');
+  const channelSelect = document.getElementById('channel-select');
+  if (sessionSelect) {
+    sessionSelect.value = state.session;
+    sessionSelect.addEventListener('change', () => {
+      state.session = sessionSelect.value;
+      localStorage.setItem('chaos_session', state.session);
+      state.lastLoadedLabel = '';
+    });
+  }
+  if (channelSelect) {
+    channelSelect.value = state.channel;
+    channelSelect.addEventListener('change', () => {
+      state.channel = channelSelect.value;
+      localStorage.setItem('chaos_channel', state.channel);
+      state.lastLoadedLabel = '';
+    });
+  }
+
+  startBackgroundAudioTicker();
   window.requestAnimationFrame(renderLoop);
+
+  if (isNativeApp) {
+    fetch('https://api.github.com/repos/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        const latest = String(rel?.tag_name || '').replace(/^v/, '');
+        if (latest && latest !== '1.5.0') {
+          const banner = document.getElementById('update-banner');
+          const link = document.getElementById('update-banner-link');
+          if (banner && link) {
+            link.href = rel.html_url || 'https://github.com/Pinou007/PleaseEnjoyTheSilenceBeforeTheChaos/releases/latest';
+            banner.classList.remove('is-hidden');
+          }
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 init();

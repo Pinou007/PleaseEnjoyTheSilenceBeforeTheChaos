@@ -197,7 +197,7 @@ export class ChaosAudioEngine {
   #triggerPhysicalFeedback() {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try {
-        navigator.vibrate([120, 40, 200, 40, 240]);
+        navigator.vibrate([450, 70, 450, 70, 600]);
       } catch {
         // Ignore blocked vibration
       }

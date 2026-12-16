@@ -7,9 +7,15 @@
  * - Guarantees the same sound never plays twice in a row (even across block boundaries).
  */
 
-export const BLOCK_DURATION_MS = 300_000;
-const MIN_GAP_MS = 90_000;
-const EDGE_PADDING_MS = 10_000;
+export const CHANNEL_PRESETS = {
+  slow: { blockDurationMs: 300_000, minGapMs: 90_000, targetCount: 2, edgePaddingMs: 10_000 },
+  normal: { blockDurationMs: 180_000, minGapMs: 35_000, targetCount: 3, edgePaddingMs: 8_000 },
+  fast: { blockDurationMs: 60_000, minGapMs: 14_000, targetCount: 3, edgePaddingMs: 4_000 },
+};
+
+export const BLOCK_DURATION_MS = CHANNEL_PRESETS.slow.blockDurationMs;
+const MIN_GAP_MS = CHANNEL_PRESETS.slow.minGapMs;
+const EDGE_PADDING_MS = CHANNEL_PRESETS.slow.edgePaddingMs;
 
 export function fnv1a32(str) {
   let hash = 0x811c9dc5;
@@ -50,15 +56,16 @@ export function pickSoundForSlot(blockIndex, eventIndex, sounds, excludedKey = n
   return bestSound;
 }
 
-function getRawBlockOffsets(blockIndex) {
-  const rng = mulberry32(fnv1a32(`chaos-window-v4:${blockIndex}`));
-  const targetCount = 2;
-  const usableSpan = BLOCK_DURATION_MS - EDGE_PADDING_MS * 2;
+function getRawBlockOffsets(blockIndex, channel = 'slow') {
+  const preset = CHANNEL_PRESETS[channel] || CHANNEL_PRESETS.slow;
+  const rng = mulberry32(fnv1a32(`chaos-window-v4:${channel}:${blockIndex}`));
+  const targetCount = preset.targetCount;
+  const usableSpan = preset.blockDurationMs - preset.edgePaddingMs * 2;
   const offsets = [];
 
   for (let attempt = 0; attempt < 64 && offsets.length < targetCount; attempt++) {
-    const candidate = EDGE_PADDING_MS + Math.floor(rng() * usableSpan);
-    if (!offsets.some((existing) => Math.abs(existing - candidate) < MIN_GAP_MS)) {
+    const candidate = preset.edgePaddingMs + Math.floor(rng() * usableSpan);
+    if (!offsets.some((existing) => Math.abs(existing - candidate) < preset.minGapMs)) {
       offsets.push(candidate);
     }
   }
@@ -66,10 +73,18 @@ function getRawBlockOffsets(blockIndex) {
   return offsets;
 }
 
-export function getBlockSchedule(blockIndex, sounds, initialExcludedKey = null) {
+export function filterSoundsBySession(sounds, category = 'all') {
   if (!sounds || sounds.length === 0) return [];
-  const blockStartMs = blockIndex * BLOCK_DURATION_MS;
-  const offsets = getRawBlockOffsets(blockIndex);
+  if (!category || category === 'all') return sounds;
+  const filtered = sounds.filter((s) => s.category === category);
+  return filtered.length >= 2 ? filtered : sounds;
+}
+
+export function getBlockSchedule(blockIndex, sounds, initialExcludedKey = null, channel = 'slow') {
+  if (!sounds || sounds.length === 0) return [];
+  const preset = CHANNEL_PRESETS[channel] || CHANNEL_PRESETS.slow;
+  const blockStartMs = blockIndex * preset.blockDurationMs;
+  const offsets = getRawBlockOffsets(blockIndex, channel);
 
   let prevKey = initialExcludedKey;
   return offsets.map((offsetMs, eventIndex) => {
@@ -79,7 +94,7 @@ export function getBlockSchedule(blockIndex, sounds, initialExcludedKey = null) 
     const startMs = blockStartMs + offsetMs;
     const durationMs = Math.max(400, Math.min(sound.durationMs || 3500, 10000));
     return {
-      eventId: `${blockIndex}-${eventIndex}-${key}`,
+      eventId: `${channel}-${blockIndex}-${eventIndex}-${key}`,
       blockIndex,
       eventIndex,
       startMs,
@@ -89,14 +104,19 @@ export function getBlockSchedule(blockIndex, sounds, initialExcludedKey = null) 
   });
 }
 
-export function getLiveScheduleSnapshot(utcNowMs, sounds) {
-  const currentBlock = Math.floor(utcNowMs / BLOCK_DURATION_MS);
-  const prevPrevBlock = getBlockSchedule(currentBlock - 2, sounds, null);
+export function getLiveScheduleSnapshot(utcNowMs, sounds, options = {}) {
+  const channel = options.channel || 'slow';
+  const category = options.category || 'all';
+  const pool = filterSoundsBySession(sounds, category);
+  const preset = CHANNEL_PRESETS[channel] || CHANNEL_PRESETS.slow;
+
+  const currentBlock = Math.floor(utcNowMs / preset.blockDurationMs);
+  const prevPrevBlock = getBlockSchedule(currentBlock - 2, pool, null, channel);
   const prevLastKey = prevPrevBlock.length > 0 ? (prevPrevBlock[prevPrevBlock.length - 1].sound.key || prevPrevBlock[prevPrevBlock.length - 1].sound.url) : null;
 
-  const prevEvents = getBlockSchedule(currentBlock - 1, sounds, prevLastKey);
+  const prevEvents = getBlockSchedule(currentBlock - 1, pool, prevLastKey, channel);
   const currExcluded = prevEvents.length > 0 ? (prevEvents[prevEvents.length - 1].sound.key || prevEvents[prevEvents.length - 1].sound.url) : null;
-  const currEvents = getBlockSchedule(currentBlock, sounds, currExcluded);
+  const currEvents = getBlockSchedule(currentBlock, pool, currExcluded, channel);
   const nextExcluded = currEvents.length > 0 ? (currEvents[currEvents.length - 1].sound.key || currEvents[currEvents.length - 1].sound.url) : null;
   const nextEvents = getBlockSchedule(currentBlock + 1, sounds, nextExcluded);
 
