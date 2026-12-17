@@ -8,9 +8,9 @@
  */
 
 export const CHANNEL_PRESETS = {
-  slow: { blockDurationMs: 300_000, minGapMs: 90_000, targetCount: 2, edgePaddingMs: 10_000 },
-  normal: { blockDurationMs: 180_000, minGapMs: 35_000, targetCount: 3, edgePaddingMs: 8_000 },
-  fast: { blockDurationMs: 60_000, minGapMs: 14_000, targetCount: 3, edgePaddingMs: 4_000 },
+  slow: { blockDurationMs: 180_000, minGapMs: 45_000, targetCount: 2, edgePaddingMs: 8_000 },
+  normal: { blockDurationMs: 120_000, minGapMs: 22_000, targetCount: 4, edgePaddingMs: 6_000 },
+  fast: { blockDurationMs: 45_000, minGapMs: 7_000, targetCount: 5, edgePaddingMs: 3_000 },
 };
 
 export const BLOCK_DURATION_MS = CHANNEL_PRESETS.slow.blockDurationMs;

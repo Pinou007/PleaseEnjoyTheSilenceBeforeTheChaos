@@ -59,7 +59,7 @@ test('UTC minute schedule is deterministic and never overlaps', async () => {
   assert.equal(a.length, 2);
 
   for (let i = 1; i < a.length; i++) {
-    assert.ok(a[i].startMs - a[i - 1].startMs >= 90_000);
+    assert.ok(a[i].startMs - a[i - 1].startMs >= 45_000);
     assert.ok(a[i].startMs > a[i - 1].endMs);
   }
 });

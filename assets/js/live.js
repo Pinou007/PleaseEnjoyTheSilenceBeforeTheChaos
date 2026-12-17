@@ -330,6 +330,18 @@ function renderLoop() {
     });
   }
 
+  const liveStreamWrap = document.getElementById('live-stream-wrap');
+  const liveStreamBtn = document.getElementById('live-stream-btn');
+  liveStreamBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    liveStreamWrap?.classList.toggle('is-open');
+  });
+  document.addEventListener('click', (e) => {
+    if (liveStreamWrap && !liveStreamWrap.contains(e.target)) {
+      liveStreamWrap.classList.remove('is-open');
+    }
+  });
+
   startBackgroundAudioTicker();
   window.requestAnimationFrame(renderLoop);
 
@@ -338,7 +350,7 @@ function renderLoop() {
       .then((r) => (r.ok ? r.json() : null))
       .then((rel) => {
         const latest = String(rel?.tag_name || '').replace(/^v/, '');
-        if (latest && latest !== '1.5.0') {
+        if (latest && latest !== '1.6.0') {
           const banner = document.getElementById('update-banner');
           const link = document.getElementById('update-banner-link');
           if (banner && link) {
@@ -435,6 +447,18 @@ async function init() {
     });
   }
 
+  const liveStreamWrap = document.getElementById('live-stream-wrap');
+  const liveStreamBtn = document.getElementById('live-stream-btn');
+  liveStreamBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    liveStreamWrap?.classList.toggle('is-open');
+  });
+  document.addEventListener('click', (e) => {
+    if (liveStreamWrap && !liveStreamWrap.contains(e.target)) {
+      liveStreamWrap.classList.remove('is-open');
+    }
+  });
+
   startBackgroundAudioTicker();
   window.requestAnimationFrame(renderLoop);
 
@@ -443,7 +467,7 @@ async function init() {
       .then((r) => (r.ok ? r.json() : null))
       .then((rel) => {
         const latest = String(rel?.tag_name || '').replace(/^v/, '');
-        if (latest && latest !== '1.5.0') {
+        if (latest && latest !== '1.6.0') {
           const banner = document.getElementById('update-banner');
           const link = document.getElementById('update-banner-link');
           if (banner && link) {

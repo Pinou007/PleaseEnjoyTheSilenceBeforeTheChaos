@@ -215,6 +215,28 @@ function renderLoop() {
     drawCurve(isChaos, utcNowMs);
   }
 
+  const homeStreamWrap = document.getElementById('home-stream-wrap');
+  const homeStreamBtn = document.getElementById('home-stream-btn');
+  const homeSessionSel = document.getElementById('home-session-select');
+  const homeChannelSel = document.getElementById('home-channel-select');
+  if (homeSessionSel) {
+    homeSessionSel.value = localStorage.getItem('chaos_session') || 'all';
+    homeSessionSel.addEventListener('change', () => localStorage.setItem('chaos_session', homeSessionSel.value));
+  }
+  if (homeChannelSel) {
+    homeChannelSel.value = localStorage.getItem('chaos_channel') || 'slow';
+    homeChannelSel.addEventListener('change', () => localStorage.setItem('chaos_channel', homeChannelSel.value));
+  }
+  homeStreamBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    homeStreamWrap?.classList.toggle('is-open');
+  });
+  document.addEventListener('click', (e) => {
+    if (homeStreamWrap && !homeStreamWrap.contains(e.target)) {
+      homeStreamWrap.classList.remove('is-open');
+    }
+  });
+
   window.requestAnimationFrame(renderLoop);
 }
 
@@ -337,6 +359,28 @@ async function init() {
   if (new URLSearchParams(window.location.search).get('start') === '1') {
     handleStartAction();
   }
+
+  const homeStreamWrap = document.getElementById('home-stream-wrap');
+  const homeStreamBtn = document.getElementById('home-stream-btn');
+  const homeSessionSel = document.getElementById('home-session-select');
+  const homeChannelSel = document.getElementById('home-channel-select');
+  if (homeSessionSel) {
+    homeSessionSel.value = localStorage.getItem('chaos_session') || 'all';
+    homeSessionSel.addEventListener('change', () => localStorage.setItem('chaos_session', homeSessionSel.value));
+  }
+  if (homeChannelSel) {
+    homeChannelSel.value = localStorage.getItem('chaos_channel') || 'slow';
+    homeChannelSel.addEventListener('change', () => localStorage.setItem('chaos_channel', homeChannelSel.value));
+  }
+  homeStreamBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    homeStreamWrap?.classList.toggle('is-open');
+  });
+  document.addEventListener('click', (e) => {
+    if (homeStreamWrap && !homeStreamWrap.contains(e.target)) {
+      homeStreamWrap.classList.remove('is-open');
+    }
+  });
 
   window.requestAnimationFrame(renderLoop);
 }

@@ -40,6 +40,39 @@
           </svg>
         </button>
 
+        <div id="live-stream-wrap" class="stream-wrap">
+          <button id="live-stream-btn" class="picto-btn" type="button" aria-label="Choose stream">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+              <path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path>
+            </svg>
+          </button>
+          <div class="stream-popover">
+            <label class="stream-field">
+              <strong data-i18n="streamLabel">Stream</strong>
+              <select id="session-select" class="footer-select">
+                <option value="all" data-i18n="streamAll">All Sounds</option>
+                <option value="memes" data-i18n="streamMemes">Memes</option>
+                <option value="animals" data-i18n="streamAnimals">Animals</option>
+                <option value="games" data-i18n="streamGames">Video Games</option>
+                <option value="loud" data-i18n="streamLoud">Loud &amp; Chaos</option>
+                <option value="ambient" data-i18n="streamAmbient">Ambient / White Noise</option>
+              </select>
+            </label>
+            <label class="stream-field">
+              <strong data-i18n="paceLabel">Pace</strong>
+              <select id="channel-select" class="footer-select">
+                <option value="slow" data-i18n="paceSlow">Slow (Default)</option>
+                <option value="normal" data-i18n="paceNormal">Normal</option>
+                <option value="fast" data-i18n="paceFast">Fast (Chaos)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
         <div id="volume-wrap" class="volume-wrap">
           <button id="volume-btn" class="picto-btn" type="button" aria-label="Volume">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -63,7 +96,7 @@
           </svg>
         </button>
 
-        <button id="app-settings-btn" class="picto-btn is-hidden" type="button" aria-label="Settings">
+        <button id="app-settings-btn" class="picto-btn" type="button" aria-label="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
@@ -127,33 +160,6 @@
             <option value="sv">Svenska</option>
             <option value="hi">हिन्दी</option>
             <option value="vi">Tiếng Việt</option>
-          </select>
-        </label>
-
-        <label class="settings-row">
-          <span>
-            <strong>Session</strong>
-            <small>Choose which sound pool to play.</small>
-          </span>
-          <select id="session-select" class="footer-select">
-            <option value="all">All Sounds (250+)</option>
-            <option value="memes">Memes</option>
-            <option value="animals">Animals</option>
-            <option value="games">Video Games</option>
-            <option value="loud">Loud &amp; Chaos</option>
-            <option value="ambient">Ambient / White Noise</option>
-          </select>
-        </label>
-
-        <label class="settings-row">
-          <span>
-            <strong>Channel Speed</strong>
-            <small>Slow is the default global pace.</small>
-          </span>
-          <select id="channel-select" class="footer-select">
-            <option value="slow">Slow (Default)</option>
-            <option value="normal">Normal</option>
-            <option value="fast">Fast</option>
           </select>
         </label>
 
